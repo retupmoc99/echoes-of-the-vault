@@ -98,8 +98,10 @@ describe('Drowse and sleep', () => {
     };
     expect(hum(0)).toBe(2);
     expect(hum(1)).toBe(2);
-    // Stage 2: 4 Drowse, enough to put a normal foe to sleep as the fight begins.
-    expect(hum(2)).toBeGreaterThanOrEqual(100);
+    // +1 per two stages (0.21.5): stage 2 is 3 Drowse, one short of a normal foe's threshold.
+    expect(hum(2)).toBe(3);
+    // Stage 4: 4 Drowse, enough to put a normal foe to sleep as the fight begins.
+    expect(hum(4)).toBeGreaterThanOrEqual(100);
   });
 
   it('Long Night lowers thresholds; Dreamwalk hits only sleepers', () => {

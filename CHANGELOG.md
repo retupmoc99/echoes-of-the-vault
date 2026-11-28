@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.21.5 — A gentler Sleeper (2026-11-28)
+
+### Balance
+- **The Sleeper** (Awakening stage 5's boss): 130–136 HP (was 150–160). Like the old Grieving Lock, its fights ran long, and the bot lost with the Sleeper on about a quarter of its HP. Bot win rate at stage 5: 24–34% (was 16–28%).
+- **Sleeper's Hum** (the Somnant's starter relic): +1 Drowse per two Awakening stages (was +2). Before, every normal foe started the fight asleep from stage 2, and the Somnant won 71% at stage 3 against 52–59% for the others; now 62%. Normal foes still start asleep from stage 4.
+- **The Mourner** starts with Release and Mourning in place of two Shrouds (was a Grave Strike and a Shroud): 64% (was 71%), against 65% for the Caller.
+
+## 0.21.4 — A fairer Well (2026-11-26)
+
+### Balance
+- **The Bottom of the Well** (floor 2's boss): 100–106 HP (was 124–130). Each Coming Wave now also gives it 1 Fracture, so it hits harder, and bleeds itself, the longer the fight runs.
+  - Decks that turtled, like the Pilgrim, could outlast it before; Wardens that deal damage slowly ran out of HP first.
+  - Bot escape rate from floor 2:
+    - Tollkeeper 50% (was 44%), Somnant 47% (was 43%), Mirrorborn 65% (was 59%).
+    - Pilgrim 83% (was 89%).
+    - The others are within 3 points of before.
+- **Sackcloth:** 6 Ward, plus 3 with a curse in hand (was 7). It was the Sin-Eater's top card, and the Glutton starts with it: 67% (was 69%).
+
+### Tools
+- With `SIM_DESCEND=1`, the sim adds a floor-2 line: HP on arrival, how floor-2 loops die, and how the Well fight goes.
+
 ## 0.21.3 — Closer Wardens (2026-11-26)
 
 ### Balance

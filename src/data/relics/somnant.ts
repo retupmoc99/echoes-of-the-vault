@@ -6,8 +6,8 @@ export const SOMNANT_RELICS: RelicDef[] = [
     id: 'sleepers-hum',
     name: "Sleeper's Hum",
     rarity: 'starter',
-    // 2 Drowse at Dormant, 4 when the Sleeper is awake.
-    passive: [{ on: 'combatStart', effects: [{ kind: 'applyStatus', status: 'drowse', amount: { per: 'halfAwakening', times: 2, plus: 2 }, target: 'allFoes' }] }],
+    // 2 Drowse at Dormant, +1 per two Awakening stages (0.21.5: was +2, which put normal foes to sleep at once from stage 2).
+    passive: [{ on: 'combatStart', effects: [{ kind: 'applyStatus', status: 'drowse', amount: { per: 'halfAwakening', times: 1, plus: 2 }, target: 'allFoes' }] }],
     flavor: 'You did not learn the tune. It learned you.',
   },
   {

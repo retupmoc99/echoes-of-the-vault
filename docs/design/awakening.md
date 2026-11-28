@@ -83,7 +83,7 @@ What changed from the draft above while building:
 - **Stage 4 reward:** escaping banks 50 Shards, instead of the Lock dropping a relic (a relic at the end of a loop would never be used).
 - **The Sleeper's unique relic** (the Sleeper's Eye: 6 Ward and a card draw at the start of each fight) goes into every loop *after* you unmake it, instead of joining the relic pools.
 - **The Sleeper** opens by replaying the hardest move of each enemy fought that loop (up to 4, at full strength), then Dreaming (delayed attacks), then Waking (it Fractures itself every turn).
-- **Tuning** (bot, 1,500 loops per class): stage 4 is 17% / 23%; stage 5 is 14% / 17%. To get there, the Sleeper went from about 220 HP to 150–160, and the Lock's second phase was softened. The Relic-Breaker finds the weeping Lock harder than the Hour-Thief does.
+- **Tuning** (bot, 1,500 loops per class): stage 4 is 17% / 23%; stage 5 is 14% / 17%. To get there, the Sleeper went from about 220 HP to 150–160 (130–136 since 0.21.5, after the drafting bot showed the Lock's long-fight problem here too), and the Lock's second phase was softened. The Relic-Breaker finds the weeping Lock harder than the Hour-Thief does.
 
 ## Decisions (2026-11-21)
 1. **Cycles stack:** +5% enemy HP per cycle after the first, capped at Cycle 5 (+20%; the draft said +25%, which miscounted the first cycle).

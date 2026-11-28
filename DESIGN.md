@@ -332,7 +332,7 @@ Total 460 Shards for the Relic-Breaker's works: roughly 8 to 10 Echo lifetimes o
 Built in 0.20. See `docs/design/somnant.md` for the full card and relic list.
 - **Drowse:** a status on foes. At the sleep threshold (normal 4, elite 7, boss 9, the Sleeper 12) the foe falls **Asleep** and its threshold rises (+2 normal, +3 otherwise).
 - **Asleep:** it skips its next turn, stays asleep through your next turn, then makes the move it had planned (its intent shows "Waking: …"). Sleepers take 50% more attack damage. Drowse on a sleeper is lost, and hits don't wake it. A boss's phase change wakes it. Bleed, Fracture and its own delayed attacks still tick while it sleeps.
-- **The Awakening link:** the starter relic, Sleeper's Hum, applies 2 Drowse to every foe as a fight begins, +2 per two Awakening stages.
+- **The Awakening link:** the starter relic, Sleeper's Hum, applies 2 Drowse to every foe as a fight begins, +1 per two Awakening stages (2, 2, 3, 3, 4, 4). *0.21.5: was +2, so from stage 2 every normal foe started the fight asleep, and the Somnant won 71% at stage 3 against 52–59% for the others. Now normal foes start asleep only from stage 4.*
 - **The Warden:** 64 HP (68 before 0.21.3), 24 cards (6 research-locked), 7 relics plus the starter, two kits (the Lullaby, the Night-Knife), and the Drowned Hymnal as its Well relic.
 - **On screen:** a Drowse chip shows progress ("◐ 2/4"). A sleeping foe dims, breathes slowly, and shows a violet closed-eye intent.
 - **Unlock:** the deed *You hear it dreaming* (reach Awakening stage 3), then the Work *The Sleeper's Hymnal* (170 Shards).
@@ -370,8 +370,18 @@ The balance bot now **drafts** (`src/sim/draft.ts`). It scores each offered card
   - Max HP: Relic-Breaker 64 (was 70), Somnant 64 (68), Hour-Thief 70 (68), Sin-Eater 70 (66), Tollkeeper 68 (70).
   - Kits: the Fuse-Setter swaps two Stilled Moments (not a Second Hand and a Stilled Moment); the Miser and the Spendthrift trade two Collector's Blades and an Iron Ledger for their two cards and a Coin Toss; the Drowned swaps a Tide Strike and a Squall Ward. Riptide costs 1 (was 2), which alone was worth about 20 points to the Drowned.
   - The bot values Ward highly: one ward-for-strike swap moves a kit 5–20 points.
+- **Floor-2 pass (0.21.4, 600 loops, the bot always Descends).** The share of loops that reach floor 2 and then escape it, before → after the Well change (Sackcloth 6 Ward):
+  - Pilgrim 89 → 83%, Sin-Eater 78 → 76%, Mirrorborn 59 → 65%, Relic-Breaker 56 → 55%, Echo-Caller 54 → 54%, Shiftwright 54 → 53%, Hour-Thief 55 → 52%, Tollkeeper 44 → 50%, Somnant 43 → 47%.
+  - The sim now prints a floor-2 line: HP on arrival, where floor-2 loops die, and the Well fight.
+  - **Why the Pilgrim leads:** not floor-2 Miles (with none gained there it still escapes 86%). Its Ward-heavy deck wins long fights, and its Well fights run 11 turns against 5–8 for the others. It's meant to shine here.
+  - **Why the Sin-Eater leads:** the longer loop snowballs. Tainted cards cost it curses, not Corruption, so it takes more rares, and more curses feed Devour. No single card drives it: Eat the Sky at 10 + 10 cost it 5 points on both floors, so it stays 12 + 12.
 - **Still open:**
-  - Kits still 6–7 points over their standard deck: the Glutton, the Face-Thief, the Mourner.
+  - The Sin-Eater on floor 2 (76% against about 55%), while it is the lowest Warden on floor 1 (62%). A floor-2-only fix needs a rule change (see the 0.21.4 changelog).
+  - The Face-Thief is 8 points over the Mirrorborn's standard deck (72% against 64%). The cause is starting with Pilfer: both Ward/strike swaps tried made it stronger (78–79%). The fix would be Pilfer itself, which is also a reward card.
+- **Awakening pass (0.21.5, 400 loops):**
+  - **Stage 3:** 52–59% for every Warden, after the Sleeper's Hum change (the Somnant was 71%, now 62%).
+  - **Stage 5:** the Sleeper fights ran 8–18 turns, and the bot lost with the Sleeper on about a quarter of its HP: the Lock's old pattern. At 130–136 HP, stage-5 loops are won 24–34% (was 16–28%), and the Sleeper is beaten 27–45% of the times it is reached.
+  - **The Mourner** swaps two Shrouds (was a Grave Strike and a Shroud): 64% against the Caller's 65% (was 71%).
   - On a full floor-2 loop the Sin-Eater (46%) and the Pilgrim (48%) lead; the others are at 24–30%, apart from the Relic-Breaker (44%). The Pilgrim is meant to shine there; the Sin-Eater isn't.
 
 ## Deeds
@@ -389,7 +399,7 @@ Built in 0.18–0.19. See `docs/design/deeper-vault.md`.
 - **Shards:** any stage-4 escape bonus is *held* while you go down. Escape floor 2 for twice the held bonus plus 60; die there and keep half of it. Unmaking the Sleeper on floor 1 still ends the cycle even if you then die below.
 - **Depth** counts on from floor 1 (floor 2's first row is depth 10), so floor-2 Echoes are much steadier. Echoes from floor 2 get the **Deepborn** trait (stability ×1.2; as allies, +4 Ward each turn). A floor-2 loop adds +2 Awakening progress.
 - **The Well's relics:** the first escape from floor 2 adds one rare relic per Warden to its reward pool for good (Drowned Crown, Waterclock, Well-Rope). History counts escapes from the Well. Three lore fragments join the end of Research.
-- **Enemies** (each leans on a rule floor 1 doesn't use): Drowned Bellringer (a timed toll of 15 you see coming), Hollow Pilgrims (a pair; when one dies the other gains Ward and hits harder), Rot Lantern (adds Smoke, a do-nothing card, to your discard pile), Gnawing Dark, three Stitched Choristers, The Unwound (gains 14 Ward at half HP); elites Keeper of Stairs and The Many-Handed; boss The Bottom of the Well (124–130 HP, three phases: waves, draining, drowning).
+- **Enemies** (each leans on a rule floor 1 doesn't use): Drowned Bellringer (a timed toll of 15 you see coming), Hollow Pilgrims (a pair; when one dies the other gains Ward and hits harder), Rot Lantern (adds Smoke, a do-nothing card, to your discard pile), Gnawing Dark, three Stitched Choristers, The Unwound (gains 14 Ward at half HP); elites Keeper of Stairs and The Many-Handed; boss The Bottom of the Well (100–106 HP, three phases: waves, draining, drowning). Each Coming Wave also gives it 1 Fracture, so a long fight turns into a race. *0.21.4: was 124–130 HP with no Fracture until its last phase; defensive decks could outlast it.*
 - **Bot check** (`SIM_DESCEND=1 npm run sim`, 600 loops, the bot always descends): it reaches floor 2 in about a third of loops and escapes it 34% (Relic-Breaker), 45% (Hour-Thief), 28% (Echo-Caller) of the time. The first draft was far too hard (2–3%); see the changelog for the passes.
 
 ## Daily Descent
@@ -466,7 +476,7 @@ Full design: [docs/design/awakening.md](docs/design/awakening.md). Stages 1–3 
 - **The stage is fixed when a loop starts.** Changing it mid-loop does nothing until the next loop.
 - **Pushing it back:** *Lull* (on the meter) costs 40 Shards, +20 per Lull at the same stage, for −5 progress. *Give* (on an Echo card, two taps) releases an Echo for −(stability ÷ 5). Stages go down as well as up.
 - **Cycles:** unmaking the Sleeper resets the Awakening to Dormant and starts the next cycle. Each cycle after the first gives enemies +5% HP, up to Cycle 5 (+20%).
-- **The Sleeper** (150–160 HP, three phases): it opens by replaying the hardest move of each enemy you fought that loop; below two-thirds HP it Dreams (attacks that land on its turn two turns later, shown as red timeline chips, blockable with Ward); below one-third it Wakes and Fractures itself every turn.
+- **The Sleeper** (130–136 HP, three phases; *0.21.5: was 150–160*): it opens by replaying the hardest move of each enemy you fought that loop; below two-thirds HP it Dreams (attacks that land on its turn two turns later, shown as red timeline chips, blockable with Ward); below one-third it Wakes and Fractures itself every turn.
 - **Boss phases and enemy delays** are general engine features (`src/engine/combat/phases.ts`, `time.ts`).
 - Stage changes are announced as a notice; loops show a stage chip; History records each loop's stage.
 

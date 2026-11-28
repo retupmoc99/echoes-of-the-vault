@@ -64,6 +64,12 @@ interface Outcome {
   bossTurns?: number;
   /** Boss HP fraction left when the loop ended in its fight. */
   bossLeft?: number;
+  /** The same, for floor 2's boss. */
+  boss2Hp?: number;
+  boss2Turns?: number;
+  boss2Left?: number;
+  /** HP fraction on reaching floor 2 (after the stairs heal). */
+  f2Hp?: number;
 }
 
 function playLoop(classId: string, kitId: string, seed: string, omenId?: string): Outcome {
@@ -74,11 +80,23 @@ function playLoop(classId: string, kitId: string, seed: string, omenId?: string)
   let bossHp: number | undefined;
   let bossTurns: number | undefined;
   let bossLeft: number | undefined;
+  let boss2Hp: number | undefined;
+  let boss2Turns: number | undefined;
+  let boss2Left: number | undefined;
+  let f2Hp: number | undefined;
   for (let i = 0; i < 20000 && r.phase !== 'ended'; i++) {
     const res = stepRun(r, nextBotAction(r, CONTENT), CONTENT);
     if (res.error) throw new Error(`${seed}: bot made an illegal move: ${res.error}`);
     r = res.run;
     const c = r.combat;
+    if (r.floor > 1 && f2Hp === undefined) f2Hp = r.hp / r.maxHp;
+    const atBoss2 = r.floor > 1 && r.node?.kind === 'combat' && c?.enemies.some((e) => CONTENT.enemies[e.defId]?.tier === 'boss');
+    if (atBoss2 && c) {
+      if (boss2Hp === undefined) boss2Hp = r.hp / r.maxHp;
+      boss2Turns = c.turn;
+      const boss = c.enemies.find((e) => CONTENT.enemies[e.defId]?.tier === 'boss')!;
+      boss2Left = Math.max(0, boss.hp) / boss.maxHp;
+    }
     const atBoss = r.floor === 1 && r.node?.kind === 'combat' && c?.enemies.some((e) => CONTENT.enemies[e.defId]?.tier === 'boss');
     if (atBoss && c) {
       if (bossHp === undefined) bossHp = r.hp / r.maxHp;
@@ -103,6 +121,10 @@ function playLoop(classId: string, kitId: string, seed: string, omenId?: string)
     bossHp,
     bossTurns,
     bossLeft,
+    boss2Hp,
+    boss2Turns,
+    boss2Left,
+    f2Hp,
   };
 }
 
@@ -117,6 +139,17 @@ function report(classId: string, kitId: string, outcomes: Outcome[], omenId?: st
     `Won ${pct(wins, n)} | reached the boss ${pct(reachedBoss, n)} | beat it when reached ${pct(wins, reachedBoss)}`,
     ...(DESCEND
       ? [`Floor 2: reached ${pct(outcomes.filter((o) => o.floor > 1).length, n)} | escaped it ${pct(outcomes.filter((o) => o.floor > 1 && o.won).length, outcomes.filter((o) => o.floor > 1).length)} of those`]
+      : []),
+    ...(DESCEND
+      ? [(() => {
+          const f2 = outcomes.filter((o) => o.floor > 1);
+          const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
+          const dead: Record<string, number> = {};
+          for (const o of f2) if (!o.won) dead[o.diedAt] = (dead[o.diedAt] ?? 0) + 1;
+          const at = f2.filter((o) => o.boss2Hp !== undefined);
+          const lost = at.filter((o) => !o.won && o.diedAt === 'boss');
+          return `Floor 2: HP on arrival ${(avg(f2.map((o) => o.f2Hp ?? 0)) * 100).toFixed(0)}% | deaths ${Object.entries(dead).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, f2.length)}`).join(', ')} | boss: HP going in ${(avg(at.map((o) => o.boss2Hp!)) * 100).toFixed(0)}%, ${avg(at.map((o) => o.boss2Turns!)).toFixed(1)} turns, ${(avg(lost.map((o) => o.boss2Left!)) * 100).toFixed(0)}% left when lost`;
+        })()]
       : []),
     (() => {
       const at = outcomes.filter((o) => o.bossHp !== undefined);

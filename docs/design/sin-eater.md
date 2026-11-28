@@ -66,7 +66,7 @@ That turns the game's punishments into resources. The tainted offer after each f
 | Grave Hunger | 1 | common | ward | Gain 5 Ward. Devour: draw 2. |
 | Gnash | 1 | common | strike | Deal 7. Devour: deal 7 more. |
 | Salt the Wound | 1 | common | rite | Apply 3 Bleed. Devour: apply 3 more. |
-| Sackcloth | 1 | common | ward | Gain 7 Ward. If you hold a curse, gain 3 more. |
+| Sackcloth | 1 | common | ward | Gain 6 Ward. If you hold a curse, gain 3 more. *(0.21.4: was 7)* |
 | Hungry Eyes | 0 | common | rite | Draw 1. Devour: draw 2 more. |
 | Ash Mouth | 1 | common | strike | Deal 4 to all foes. Devour: deal 4 to all foes again. |
 | Communion of Ash | 1 | uncommon | ward | Gain 4 Ward per curse in your deck. |

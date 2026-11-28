@@ -38,8 +38,8 @@ export const ECHO_CALLER: WardenClassDef = {
     {
       id: 'mourner',
       name: 'The Mourner',
-      description: 'Spends its dead: Release and Mourning in place of a Grave Strike and a Shroud.',
-      deck: [...repeat('grave-strike', 3), ...repeat('shroud', 3), 'release', 'mourning', 'call-the-fallen', 'whispered-name'],
+      description: 'Spends its dead: Release and Mourning in place of two Shrouds.',
+      deck: [...repeat('grave-strike', 4), ...repeat('shroud', 2), 'release', 'mourning', 'call-the-fallen', 'whispered-name'],
       unlock: 'kit-mourner',
     },
   ],

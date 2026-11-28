@@ -181,10 +181,10 @@ export const DEEP_ENEMIES: EnemyDef[] = [
     id: 'bottom-of-the-well',
     name: 'The Bottom of the Well',
     tier: 'boss',
-    hp: [124, 130],
+    hp: [100, 106],
     moves: {
       surge: { name: 'Surge', effects: [{ kind: 'damage', amount: 7 }, { kind: 'ward', amount: 8 }] },
-      wave: { name: 'Coming Wave', effects: [{ kind: 'delay', turns: 1, effects: [{ kind: 'damage', amount: 12 }] }, { kind: 'ward', amount: 4 }] },
+      wave: { name: 'Coming Wave', effects: [{ kind: 'delay', turns: 1, effects: [{ kind: 'damage', amount: 12 }] }, { kind: 'ward', amount: 4 }, { kind: 'applyStatus', status: 'fracture', amount: 1, target: 'self' }] },
     },
     pattern: { kind: 'cycle', order: ['surge', 'wave'], opening: 'wave' },
     phases: [

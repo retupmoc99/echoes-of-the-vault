@@ -1,6 +1,6 @@
 # Design proposal: the Deeper Vault
 
-*Status: built in 0.18.0 (floor 2 playable) and 0.19.0 (art, relics, lore), with the recommended answers (the Sleeper stays on floor 1; half the held bonus on a floor-2 death). Tuned with the bot sim: the boss is 124–130 HP (not 190–200), the stairs heal 50% (not 25%), and enemies are about 15% softer than drafted. Gnawing Dark exposes you instead of stealing Ward, The Unwound gains Ward instead of healing, and The Many-Handed hits many times instead of copying your cards. See DESIGN.md → The Deeper Vault.*
+*Status: built in 0.18.0 (floor 2 playable) and 0.19.0 (art, relics, lore), with the recommended answers (the Sleeper stays on floor 1; half the held bonus on a floor-2 death). Tuned with the bot sim: the boss is 100–106 HP (124–130 before 0.21.4; 190–200 drafted), its Coming Wave adds 1 Fracture to itself (0.21.4), the stairs heal 50% (not 25%), and enemies are about 15% softer than drafted. Gnawing Dark exposes you instead of stealing Ward, The Unwound gains Ward instead of healing, and The Many-Handed hits many times instead of copying your cards. See DESIGN.md → The Deeper Vault.*
 
 > Past the Lock there are stairs. Nobody who took them has come back the same.
 

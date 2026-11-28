@@ -6,7 +6,7 @@
 - **Sleep lasts longer:** a sleeper skips its turn, *stays Asleep through your next turn*, then makes its planned move. As drafted it woke straight after the skipped turn, so waking blows only worked in the turn it fell asleep.
 - **Sleepers take 50% more attack damage**, so every strike pays off in the dream window, not just the waking-blow cards.
 - **Lower thresholds:** normal 4 (+2 per sleep), elite 7 (+3), boss 9 (+3), the Sleeper 12 (+3, no once-per-fight cap; a cap of 1 or 2 shut the Somnant out of stage 5).
-- **Sleeper's Hum:** 2 Drowse, +2 per two Awakening stages (2, 2, 4, 4, 6, 6). From stage 2, normal foes start a fight asleep.
+- **Sleeper's Hum:** 2 Drowse, +1 per two Awakening stages (2, 2, 3, 3, 4, 4). From stage 4, normal foes start a fight asleep. *(0.21.5: was +2 per two stages, asleep from stage 2; that made the Somnant 71% at stage 3.)*
 - **Card numbers:**
   - Lullaby also deals 3 to all foes.
   - Nightfall Cut deals 6, or 18 on a sleeper.

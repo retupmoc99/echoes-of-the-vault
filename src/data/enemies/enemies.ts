@@ -267,7 +267,7 @@ export const ENEMIES: EnemyDef[] = [
     id: 'the-sleeper',
     name: 'The Sleeper',
     tier: 'boss',
-    hp: [150, 160],
+    hp: [130, 136],
     // Opens by replaying the hardest move of each enemy you fought this loop.
     memories: true,
     // Somnant: it sleeps deeper than other bosses (a higher threshold).
