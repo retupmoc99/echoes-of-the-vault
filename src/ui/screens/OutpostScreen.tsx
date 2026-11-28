@@ -40,7 +40,7 @@ interface Props {
   onSettings: (patch: Partial<SaveData['settings']>) => void;
   onEnterRun: () => void;
   onAbandon: () => void;
-  backup: { lastBackupAt: number | null; exportCode: () => string; importCode: (code: string) => string | undefined };
+  backup: { lastBackupAt: number | null; exportCode: () => string; importCode: (code: string) => string | undefined; resetGame: () => void };
 }
 
 export function OutpostScreen({ save, error, notice, outpost, onSettings, onEnterRun, onAbandon, backup }: Props) {
@@ -398,7 +398,7 @@ function ArchiveSettings({ save, onSettings, outpost, backup, onRestored }: Arch
   return (
     <>
       <h2 className="panel-title">Backup</h2>
-      <BackupPanel {...backup} onRestored={onRestored} />
+      <BackupPanel lastBackupAt={backup.lastBackupAt} exportCode={backup.exportCode} importCode={backup.importCode} onRestored={onRestored} />
 
       <h2 className="panel-title">Settings</h2>
       <VolumeSetting label="Sound" value={s.sound ?? 0.65} onChange={(sound) => onSettings({ sound })} />
@@ -417,6 +417,11 @@ function ArchiveSettings({ save, onSettings, outpost, backup, onRestored }: Arch
           <span>{s.hintsSeen.length} seen</span>
         </button>
       )}
+
+      <StartOver onReset={() => {
+        backup.resetGame();
+        onRestored();
+      }} />
 
       {showTest && (
         <div className="test-mode">
@@ -439,6 +444,38 @@ function ArchiveSettings({ save, onSettings, outpost, backup, onRestored }: Arch
         {s.testMode ? ' · test unlocks used' : ''}
       </button>
     </>
+  );
+}
+
+/**
+ * Erase everything and play from the very start. Two separate taps (open, then
+ * confirm), and a reminder to back up first, because it can't be undone here.
+ */
+function StartOver({ onReset }: { onReset: () => void }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <button className="ghost-btn wide setting" onClick={() => setOpen(true)}>
+        <span>Start over</span>
+        <span>Erase all progress</span>
+      </button>
+    );
+  }
+  return (
+    <div className="start-over">
+      <p className="record">
+        This erases every loop, Echo, Shard, Warden, kit, deed and research, including test-mode unlocks. The vault starts again as on your first visit. Sound, music and haptics are kept.
+      </p>
+      <p className="record warn">Copy a save code above first if you might want this progress back.</p>
+      <div className="row">
+        <button className="ghost-btn danger" onClick={onReset}>
+          Erase and start over
+        </button>
+        <button className="ghost-btn" onClick={() => setOpen(false)}>
+          Keep my progress
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 — Start over (2026-11-28)
+
+### Added
+- **Start over:** Archive → Settings can erase all progress and begin again as on a first visit. This includes test-mode unlocks, so testers can play a real game again. Sound, music and haptics are kept. It takes two taps, and the panel suggests copying a save code first.
+
 ## 0.21.5 — A gentler Sleeper (2026-11-28)
 
 ### Balance

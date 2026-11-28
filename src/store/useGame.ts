@@ -21,6 +21,7 @@ import {
   loadSave,
   SAVE_KEY,
   newSave,
+  resetSave,
   outpostStep,
   prepareNextLoop,
   reportIsEmpty,
@@ -224,6 +225,17 @@ export function useGame() {
     [commit, pushNotices, storage],
   );
 
+  // ── Start over ──
+  const resetGame = useCallback(() => {
+    // Keep the old save on the device, just in case (like a restore does).
+    storage.setItem(`${SAVE_KEY}.beforeReset`, JSON.stringify(saveRef.current));
+    const now = Date.now();
+    commit(advanceIdle(prepareNextLoop(resetSave(saveRef.current, now), CONTENT), now, CONTENT).save);
+    setAwayReport(null);
+    setError(undefined);
+    pushNotices(['A new vault. Nothing remembers you yet.']);
+  }, [commit, pushNotices, storage]);
+
   const updateSettings = useCallback(
     (patch: Partial<SaveData['settings']>) => commit({ ...saveRef.current, settings: { ...saveRef.current.settings, ...patch } }),
     [commit],
@@ -243,6 +255,7 @@ export function useGame() {
     updateSettings,
     exportCode,
     importCode,
+    resetGame,
     lastBackupAt,
     newRun: () => outpost({ type: 'startLoop' }),
     finishLoop: () => outpost({ type: 'closeLoop' }),

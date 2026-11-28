@@ -56,7 +56,7 @@ export function App() {
         notice={game.notice}
         outpost={game.outpost}
         onSettings={game.updateSettings}
-        backup={{ lastBackupAt: game.lastBackupAt, exportCode: game.exportCode, importCode: game.importCode }}
+        backup={{ lastBackupAt: game.lastBackupAt, exportCode: game.exportCode, importCode: game.importCode, resetGame: game.resetGame }}
         onEnterRun={() => setView('run')}
         onAbandon={() => {
           game.dispatch({ type: 'abandon' });

@@ -304,6 +304,17 @@ export function newSave(now: number): SaveData {
   };
 }
 
+/**
+ * Start over: a brand-new save, as on first launch. Every loop, Echo, Shard,
+ * unlock, deed and research is gone, and so are test-mode unlocks. Only the
+ * device preferences carry over (sound, music, haptics); hints come back on.
+ */
+export function resetSave(old: SaveData, now: number): SaveData {
+  const fresh = newSave(now);
+  const { sound, music, haptics } = old.settings;
+  return { ...fresh, settings: { ...fresh.settings, sound, music, haptics } };
+}
+
 export type LoadResult =
   | { status: 'empty' }
   | { status: 'ok'; save: SaveData; migratedFrom?: number }

@@ -356,6 +356,13 @@ Built in 0.21. Full designs: `docs/design/sin-eater.md`, `mirrorborn.md`, `shift
   - "Retain Ward" lasts the whole fight. It's only used where that's intended.
 - **Balance note (0.21.0):** the old bot won *more* with no card rewards (the Relic-Breaker 56% against 36% with them), because it took the rarest card, not the best.
 
+### Start over (0.22.0)
+Archive → Settings has **Start over**, always visible. It erases every loop, Echo, Shard, Warden, kit, deed and research, and test-mode unlocks too: the save is the same as a first launch (`resetSave`).
+- **Kept:** sound, music and haptics. Hints come back on.
+- **Two separate taps:** *Start over* opens a panel that explains what is lost and suggests copying a save code first. Only *Erase and start over* inside it erases.
+- The old save is kept on the device under `eotv.save.beforeReset`, as a restore keeps `.beforeImport`. There is no button to bring it back; a save code is the way back.
+- It exists because test mode can't be undone, which left testers with no way to play a real game.
+
 ### Test mode (0.21.1)
 A hidden option for trying Wardens without earning them. Tap the version line at the foot of Archive → Settings five times, and an *Unlock all Wardens and kits* button appears. It adds every class's and kit's unlock (`testUnlockWardens`), costs nothing, leaves deeds and Shards alone, and sets `settings.testMode`. After that the section stays visible and the version line says "test unlocks used". **Design flag:** it's open to any player who finds it. That's fine for a free single-player game, but it could be hidden behind a dev build later.
 
