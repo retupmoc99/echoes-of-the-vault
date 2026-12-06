@@ -60,6 +60,23 @@ export function countsOf(s: CombatState, content?: Ctx['content']): AmountCounts
   };
 }
 
+/**
+ * Damage from this foe's own delayed blows that land on its next turn (the
+ * Patient Lock's Counted Blow, the Sleeper's dreams). You can see them coming
+ * on the timeline, so intent-reading cards count them as intended (0.25), at
+ * half: a blow not yet thrown is only half there to turn back. (At full, the
+ * Mirrorborn beat the Patient Lock 83% of the time; with none, the Glass Wall
+ * kit managed 41%.)
+ */
+function dueDamage(s: CombatState, enemy: EnemyState): number {
+  let total = 0;
+  for (const entry of s.timeline) {
+    if (entry.sourceId !== enemy.id || entry.turnsLeft !== 1) continue;
+    for (const e of entry.effects) if (e.kind === 'damage' && typeof e.amount === 'number') total += e.amount * (e.hits ?? 1);
+  }
+  return Math.floor(total * 0.5);
+}
+
 /** What the foes are about to do, for intent-reading cards (Mirrorborn). */
 function intentCounts(s: CombatState, content: Content): Pick<AmountCounts, 'intentDamage' | 'allIntentDamage' | 'foesIntendingAttack'> {
   const intentDamage: Record<string, number> = {};
@@ -68,10 +85,11 @@ function intentCounts(s: CombatState, content: Content): Pick<AmountCounts, 'int
   for (const e of s.enemies) {
     if (e.hp <= 0) continue;
     const p = previewIntent(s, e, content);
-    const dmg = (p.damage ?? 0) * (p.hits ?? 1);
+    const due = dueDamage(s, e);
+    const dmg = (p.damage ?? 0) * (p.hits ?? 1) + due;
     intentDamage[e.id] = dmg;
     all += dmg;
-    if (p.kinds.includes('attack')) attacking++;
+    if (p.kinds.includes('attack') || due > 0) attacking++;
   }
   return { intentDamage, allIntentDamage: all, foesIntendingAttack: attacking };
 }
@@ -388,6 +406,7 @@ function checkCondition(ctx: Ctx, cond: Condition, source: Combatant, targetId: 
 
 /** Does this foe's shown intent include this kind of move? */
 function intends(ctx: Ctx, enemy: EnemyState, intent: IntentClass): boolean {
+  if (intent === 'attack' && dueDamage(ctx.s, enemy) > 0) return true;
   return previewIntent(ctx.s, enemy, ctx.content).kinds.includes(intent);
 }
 

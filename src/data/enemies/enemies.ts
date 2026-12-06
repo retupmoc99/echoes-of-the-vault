@@ -262,6 +262,77 @@ export const ENEMIES: EnemyDef[] = [
     flavor: 'It guards the way down. It weeps for what waits there.',
   },
 
+  // ─── The Patient Lock: it waits, then lands blows you can see coming ───
+  {
+    id: 'patient-lock',
+    name: 'The Patient Lock',
+    tier: 'boss',
+    hp: [108, 114],
+    moves: {
+      // The big one: two turns' warning on the timeline.
+      count: { name: 'Counted Blow', effects: [{ kind: 'delay', turns: 2, effects: [{ kind: 'damage', amount: 21 }] }, { kind: 'ward', amount: 5 }] },
+      tick: { name: 'Tick', effects: [{ kind: 'damage', amount: 5 }] },
+      brace: {
+        name: 'Brace',
+        effects: [
+          { kind: 'ward', amount: 10 },
+          { kind: 'applyStatus', status: 'weakened', amount: 1, target: 'target' },
+        ],
+      },
+    },
+    pattern: { kind: 'cycle', order: ['tick', 'brace', 'count'], opening: 'count' },
+    // Awakening stage 4+: at half HP it stops waiting.
+    phases: [
+      {
+        atHpRatio: 0.5,
+        minAwakening: 4,
+        name: 'The Lock, Out of Patience',
+        moves: {
+          hurry: { name: 'Hurried Blow', effects: [{ kind: 'delay', turns: 1, effects: [{ kind: 'damage', amount: 18 }] }, { kind: 'ward', amount: 5 }] },
+          strike: { name: 'Strike the Hour', effects: [{ kind: 'damage', amount: 9 }] },
+        },
+        pattern: { kind: 'cycle', order: ['strike', 'hurry'], opening: 'hurry' },
+      },
+    ],
+    sigil: { sides: 12, innerSides: 2, rings: 5, hue: 165, spin: 90 },
+    flavor: 'It has all the time there is. It spends it on you, slowly.',
+  },
+
+  // ─── The Choked Lock: it fills your deck with Smoke ───
+  {
+    id: 'choked-lock',
+    name: 'The Choked Lock',
+    tier: 'boss',
+    hp: [112, 118],
+    moves: {
+      billow: { name: 'Billow', effects: [{ kind: 'addToDiscard', cardId: 'smoke', count: 2 }, { kind: 'damage', amount: 8 }] },
+      choke: {
+        name: 'Choke',
+        effects: [
+          { kind: 'damage', amount: 12 },
+          { kind: 'applyStatus', status: 'weakened', amount: 1, target: 'target' },
+        ],
+      },
+      gasp: { name: 'Gasp', effects: [{ kind: 'damage', amount: 5 }, { kind: 'ward', amount: 8 }, { kind: 'addToDiscard', cardId: 'smoke', count: 1 }] },
+    },
+    pattern: { kind: 'cycle', order: ['choke', 'gasp', 'billow'], opening: 'billow' },
+    // Awakening stage 4+: at half HP the smoke catches.
+    phases: [
+      {
+        atHpRatio: 0.5,
+        minAwakening: 4,
+        name: 'The Lock, Burning',
+        moves: {
+          pyre: { name: 'Pyre', effects: [{ kind: 'damage', amount: 5, hits: 2 }, { kind: 'addToDiscard', cardId: 'smoke', count: 2 }] },
+          sear: { name: 'Sear', effects: [{ kind: 'damage', amount: 12 }] },
+        },
+        pattern: { kind: 'cycle', order: ['sear', 'pyre'], opening: 'pyre' },
+      },
+    ],
+    sigil: { sides: 5, innerSides: 0, rings: 3, hue: 30, spin: 24 },
+    flavor: 'Something burned behind it once. It has been breathing the smoke ever since.',
+  },
+
   // ─── The Sleeper (Awakening stage 5: replaces the Lock) ───
   {
     id: 'the-sleeper',
@@ -353,7 +424,10 @@ export const ENCOUNTERS: EncounterDef[] = [
   // Elites and boss
   { id: 'warden-unmade', tier: 'elite', enemies: ['warden-unmade'] },
   { id: 'lens-tyrant', tier: 'elite', enemies: ['lens-tyrant'] },
+  // Floor 1's bosses: the first is every new player's; the others join from the third loop.
   { id: 'grieving-lock', tier: 'boss', enemies: ['grieving-lock'] },
+  { id: 'patient-lock', tier: 'boss', enemies: ['patient-lock'] },
+  { id: 'choked-lock', tier: 'boss', enemies: ['choked-lock'] },
   // Awakening stage 5 ("Awake"): the Sleeper takes the Lock's place.
   { id: 'the-sleeper', tier: 'boss', enemies: ['the-sleeper'], minAwakening: 5, replaces: 'grieving-lock' },
 ];

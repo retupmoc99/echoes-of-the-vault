@@ -168,6 +168,7 @@ function DescendTab({ save, outpost, onEnterRun, onAbandon }: Omit<Props, 'error
           <>
             <strong>◈ {shift.name}</strong>
             <span>{shift.text}</span>
+            {scout.bossEnemyId && <span className="scout-boss">At the bottom: {CONTENT.enemies[scout.bossEnemyId]?.name}.</span>}
           </>
         ) : (
           <>

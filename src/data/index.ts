@@ -4,6 +4,7 @@
  */
 import type { CardDef, Content } from '../engine/types';
 import { lendable, lentVariant } from '../engine/idle/lesson';
+import { etchedVariants } from '../engine/run/etch';
 import { AWAKENING_CONTENT, AWAKENING_LORE } from './awakening';
 import { RELIC_BREAKER_CARDS } from './cards/relicBreaker';
 import { HOUR_THIEF_CARDS } from './cards/hourThief';
@@ -39,9 +40,13 @@ function byId<T extends { id: string }>(items: T[]): Record<string, T> {
   return out;
 }
 
-/** Every card an Echo can teach also exists as its lent form (`<id>~lent`): see engine/idle/lesson.ts. */
+/**
+ * Generated forms of the real cards:
+ * - `<id>~lent`: what an Echo lends (engine/idle/lesson.ts);
+ * - `<id>~<etching>`: the card etched at a Shrine (engine/run/etch.ts).
+ */
 function withLent(cards: CardDef[]): CardDef[] {
-  return [...cards, ...cards.filter(lendable).map(lentVariant)];
+  return [...cards, ...cards.filter(lendable).map(lentVariant), ...cards.flatMap(etchedVariants)];
 }
 
 export const CONTENT: Content = {

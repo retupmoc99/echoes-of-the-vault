@@ -179,6 +179,8 @@ export interface CardDef {
   baseId?: string;
   /** Lent by an Echo for one loop: a fading memory (see idle/lesson.ts). */
   lent?: boolean;
+  /** Etched at a Shrine: which etching it carries (see run/etch.ts). */
+  etch?: string;
 }
 
 export interface RelicDef {
@@ -830,6 +832,8 @@ export interface RunStats {
   damageTaken: number;
   turns: number;
   cardsRemoved: number;
+  /** Cards etched at Shrines (missing in loops begun before 0.26). */
+  cardsEtched?: number;
   abandoned: boolean;
   peakCorruption: number;
   cursesGained: number;
@@ -871,6 +875,8 @@ export interface RunState {
   combat: CombatState | null;
   seenEncounters: string[];
   seenEvents: string[];
+  /** Floor 1's boss, rolled with the loop so the map can name it. Missing in loops begun before 0.25: the first Lock. */
+  bossEncounterId?: string;
   /** Run-wide meter. Thresholds strengthen enemies, add curses and improve loot. */
   corruption: number;
   vaultShiftId: string;
@@ -927,6 +933,10 @@ export interface RunSetup {
   extraCards?: string[];
   /** Open on the parting gift, before the map (the last loop ended in death). */
   gift?: boolean;
+  /** Roll floor 1's boss among every Lock. Off (the default), it is the first one: a new player's loops. */
+  variedBosses?: boolean;
+  /** Force floor 1's boss (the sim). */
+  bossEncounterId?: string;
 }
 
 export type RunAction =
@@ -935,6 +945,8 @@ export type RunAction =
   | { type: 'shrineRest' }
   | { type: 'shrineRemove'; deckIndex: number }
   | { type: 'shrinePurge' }
+  /** Etch a card: `etchedId` is one of the etched cards the Shrine offers for it. */
+  | { type: 'shrineEtch'; deckIndex: number; etchedId: string }
   /** Last-row Shrines: open a sealed relic cache instead of resting. */
   | { type: 'shrineSearch' }
   /** Tollkeeper: pay 4 Toll to rest and cut a card. */

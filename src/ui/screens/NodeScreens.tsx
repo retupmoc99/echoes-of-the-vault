@@ -20,6 +20,7 @@ import {
   type RunAction,
   type RunState,
   GIFT_EVENT,
+  etchOffers,
 } from '../../engine';
 import { ArtImg, artUrl, useScreenAtmosphere } from '../art';
 import { HintSlot, type HintCandidate } from '../hints';
@@ -97,6 +98,11 @@ function RelicOffer({ relicId, selected, onSelect }: { relicId: string; selected
 export function ShrineScreen({ run, error, dispatch, onMenu }: ScreenProps) {
   const [removing, setRemoving] = useState(false);
   const [tithing, setTithing] = useState(false);
+  // Etch: first pick the card, then one of the etchings the Shrine offers for it.
+  const [etching, setEtching] = useState(false);
+  const [etchIndex, setEtchIndex] = useState<number>();
+  const etchables = run.deck.map((_, deckIndex) => ({ deckIndex, offers: etchOffers(run, deckIndex, CONTENT) })).filter((e) => e.offers.length > 0);
+  const etchChoice = etchables.find((e) => e.deckIndex === etchIndex);
   const canTithe = (run.toll ?? 0) >= BALANCE.toll.titheCost && run.deck.length > BALANCE.shrine.minDeckSize;
   const heal = Math.min(run.maxHp - run.hp, shrineHeal(run, CONTENT));
   const canRemove = run.deck.length > BALANCE.shrine.minDeckSize;
@@ -109,6 +115,8 @@ export function ShrineScreen({ run, error, dispatch, onMenu }: ScreenProps) {
       hints={[['shrine', true]]}
       onMenu={onMenu}
       error={error}
+      // Five or six rites (a Tollkeeper's Tithe, Search, Purge): drop the big icon so they all fit.
+      compact={3 + Number(CONTENT.classes[run.classId]?.resource === 'toll') + Number(canSearchShrine(run)) + Number(run.options.shrinePurge) >= 5}
       actions={
         <>
           <button className="primary-btn wide" onClick={() => dispatch({ type: 'shrineRest' })}>
@@ -116,6 +124,9 @@ export function ShrineScreen({ run, error, dispatch, onMenu }: ScreenProps) {
           </button>
           <button className="ghost-btn wide" disabled={!canRemove} onClick={() => setRemoving(true)}>
             {canRemove ? 'Cut away a card' : 'Your deck is already thin'}
+          </button>
+          <button className="ghost-btn wide" disabled={etchables.length === 0} onClick={() => setEtching(true)}>
+            {etchables.length ? 'Etch a card · make it stronger' : 'Nothing left to etch'}
           </button>
           {CONTENT.classes[run.classId]?.resource === 'toll' && (
             <button className="ghost-btn wide" disabled={!canTithe} onClick={() => setTithing(true)}>
@@ -142,6 +153,22 @@ export function ShrineScreen({ run, error, dispatch, onMenu }: ScreenProps) {
           title="Cut away a card"
           onClose={() => setRemoving(false)}
           pick={{ label: 'Remove', onPick: (deckIndex) => dispatch({ type: 'shrineRemove', deckIndex }) }}
+        />
+      )}
+      {etching && !etchChoice && (
+        <DeckSheet
+          deck={etchables.map((e) => run.deck[e.deckIndex])}
+          title="Etch a card"
+          onClose={() => setEtching(false)}
+          pick={{ label: 'Choose', onPick: (i) => setEtchIndex(etchables[i].deckIndex) }}
+        />
+      )}
+      {etching && etchChoice && (
+        <DeckSheet
+          deck={etchChoice.offers}
+          title={`Etch ${CONTENT.cards[run.deck[etchChoice.deckIndex]].name}: choose one`}
+          onClose={() => setEtchIndex(undefined)}
+          pick={{ label: 'Etch', onPick: (i) => dispatch({ type: 'shrineEtch', deckIndex: etchChoice.deckIndex, etchedId: etchChoice.offers[i] }) }}
         />
       )}
       {tithing && (

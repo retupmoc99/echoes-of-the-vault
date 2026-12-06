@@ -788,6 +788,21 @@ button {
   height: 64px;
   margin: -32px 0 0 -32px;
 }
+.map-boss-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(280 60% 80%);
+  pointer-events: none;
+}
+.scout-boss {
+  color: hsl(280 60% 80%);
+}
 .map-node.future {
   opacity: 0.55;
 }
@@ -830,6 +845,8 @@ button {
   gap: 12px;
   text-align: center;
   padding: 0 8px;
+  /* Let the chamber give way when there are many actions below it. */
+  min-height: 0;
 }
 .chamber-icon {
   color: hsl(var(--hue) 90% 70%);
@@ -863,6 +880,11 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* Never pushed off-screen: a long list of rites scrolls instead. */
+  flex-shrink: 0;
+  max-height: 68%;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 /* ─────────────── Deck sheet ─────────────── */
@@ -1471,6 +1493,17 @@ button {
 .echo-lesson strong,
 .lesson-line strong {
   color: var(--text);
+}
+/* An etched card's mark (Keen, Warded...). */
+.etch-tag {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid hsl(45 80% 60% / 0.6);
+  color: hsl(45 90% 75%);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .echo-slot-empty {
   padding: 18px;

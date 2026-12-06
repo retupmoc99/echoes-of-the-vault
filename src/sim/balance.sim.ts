@@ -9,6 +9,9 @@
  *   SIM_DESCEND=1 npm run sim   (the Deeper Vault: the bot always Descends after the boss)
  *   SIM_RESEARCH=0              (no research cards, like a new player; default: all of them)
  *   SIM_CLASS=pilgrim           (only this Warden)
+ *   SIM_BOSS=patient-lock       (force floor 1's boss; default: the Grieving Lock)
+ *   SIM_ETCH=0                  (the bot never etches cards at Shrines)
+ *   SIM_ETCH_HP=0.6             (the bot etches before resting when at or above this share of HP; default 0.8)
  *   SIM_GIFT=1|2|3              (every loop opens on the parting gift; the bot takes option 1, 2 or 3)
  *   SIM_LESSON=twin-shards      (every loop starts with this card in its lent form, as an Echo's lesson)
  *   SIM_PICK=rarest|none        (card drafting: the old rarest-first bot, or no reward cards)
@@ -21,7 +24,7 @@ import { it } from 'vitest';
 import { CONTENT } from '../data';
 import { createRun, lentId, stepRun, type ChorusMember, type RunState } from '../engine';
 import { BALANCE } from '../data/balance';
-import { nextBotAction, setBotDescends, setBotGift, setBotPicks, type PickMode } from './bot';
+import { nextBotAction, setBotDescends, setBotEtchHp, setBotEtches, setBotGift, setBotPicks, type PickMode } from './bot';
 
 // (The app's tsconfig has no Node types, so reach process through globalThis.)
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -37,6 +40,8 @@ const DESCEND = Boolean(env.SIM_DESCEND);
 setBotDescends(DESCEND);
 setBotPicks((env.SIM_PICK as PickMode | undefined) ?? 'draft');
 if (env.SIM_GIFT) setBotGift(Number(env.SIM_GIFT) - 1);
+if (env.SIM_ETCH === '0') setBotEtches(false);
+if (env.SIM_ETCH_HP) setBotEtchHp(Number(env.SIM_ETCH_HP));
 
 const SIM_CHORUS: ChorusMember[] = Object.values(CONTENT.classes).map((c, i) => ({
   echoId: `sim-echo-${i}`,
@@ -79,7 +84,7 @@ function playLoop(classId: string, kitId: string, seed: string, omenId?: string)
   const cls = CONTENT.classes[classId];
   // The Echo-Caller needs Echoes to Call: three mid-depth ones, carrying each Warden's starting deck.
   const chorus = classId === 'echo-caller' ? SIM_CHORUS : undefined;
-  let r: RunState = createRun({ seed, classId, kitId, unlockedCards: env.SIM_RESEARCH === '0' ? [] : cls.lockedCards, awakeningStage: STAGE, chorus, omenId, options: { stairs: DESCEND }, gift: Boolean(env.SIM_GIFT), extraCards: env.SIM_LESSON ? [lentId(env.SIM_LESSON, CONTENT)] : [] }, CONTENT);
+  let r: RunState = createRun({ seed, classId, kitId, unlockedCards: env.SIM_RESEARCH === '0' ? [] : cls.lockedCards, awakeningStage: STAGE, chorus, omenId, options: { stairs: DESCEND }, gift: Boolean(env.SIM_GIFT), bossEncounterId: env.SIM_BOSS, variedBosses: env.SIM_BOSS === 'any', extraCards: env.SIM_LESSON ? [lentId(env.SIM_LESSON, CONTENT)] : [] }, CONTENT);
   let bossHp: number | undefined;
   let bossTurns: number | undefined;
   let bossLeft: number | undefined;
@@ -160,7 +165,7 @@ function report(classId: string, kitId: string, outcomes: Outcome[], omenId?: st
       const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
       return `Boss: HP going in ${(avg(at.map((o) => o.bossHp!)) * 100).toFixed(0)}% | fight lasts ${avg(at.map((o) => o.bossTurns!)).toFixed(1)} turns | when lost, it had ${(avg(lost.map((o) => o.bossLeft!)) * 100).toFixed(0)}% HP left`;
     })(),
-    `Turns per fight ${(outcomes.reduce((s, o) => s + o.turns, 0) / Math.max(1, outcomes.reduce((s, o) => s + o.fights, 0))).toFixed(1)} | avg peak Corruption ${(outcomes.reduce((s, o) => s + o.corruption, 0) / n).toFixed(1)} | final deck ${(outcomes.reduce((s, o) => s + o.deck.length, 0) / n).toFixed(1)} cards`,
+    `Turns per fight ${(outcomes.reduce((s, o) => s + o.turns, 0) / Math.max(1, outcomes.reduce((s, o) => s + o.fights, 0))).toFixed(1)} | avg peak Corruption ${(outcomes.reduce((s, o) => s + o.corruption, 0) / n).toFixed(1)} | final deck ${(outcomes.reduce((s, o) => s + o.deck.length, 0) / n).toFixed(1)} cards | etched ${(outcomes.reduce((s, o) => s + o.deck.filter((id) => CONTENT.cards[id]?.etch).length, 0) / n).toFixed(2)} per loop`,
   ];
   const deaths: Record<string, number> = {};
   for (const o of outcomes) if (!o.won) deaths[o.diedAt] = (deaths[o.diedAt] ?? 0) + 1;

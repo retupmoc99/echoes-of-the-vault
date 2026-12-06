@@ -59,7 +59,7 @@ export function lentVariant(card: CardDef): CardDef {
 
 /** Rarities an Echo can teach. */
 export function lendable(card: CardDef): boolean {
-  return !card.lent && card.type !== 'curse' && !card.unplayable && (card.rarity === 'common' || card.rarity === 'uncommon');
+  return !card.baseId && card.type !== 'curse' && !card.unplayable && (card.rarity === 'common' || card.rarity === 'uncommon');
 }
 
 /** The id the loop's deck gets for a lesson: the lent variant, where the content has one. */

@@ -10,9 +10,9 @@ Written 2026-12-05, from the genre review (what other roguelite deckbuilders and
 |---|---|---|---|---|
 | 0.23 | Undo and Speed | Small | High on a phone | Built |
 | 0.24 | A kinder start: a parting gift, and an Echo's lesson | Small to Medium | High for new players; unique to this game | Built |
-| 0.25 | Two more floor-1 bosses, shown on the map | Medium | High | Next |
-| 0.26 | Etchings: card upgrades at Shrines | Medium | High | Planned |
-| 0.27 | Vows: opt-in difficulty | Medium | High | Planned |
+| 0.25 | Two more floor-1 bosses, shown on the map | Medium | High | Built |
+| 0.26 | Etchings: card upgrades at Shrines | Medium | High | Built |
+| 0.27 | Vows: opt-in difficulty | Medium | High | Next |
 | Later | One-use items | Medium | Medium | Undecided |
 | Later | A lasting use for Shards | Small to Medium | Medium, long-term | Undecided |
 | Not planned | An in-run shop | Large | Low to medium | Set aside |
@@ -80,7 +80,14 @@ Two parts, both at the start of a loop. Neither adds a save migration: the new f
 
 **Effort:** Small to Medium. **Payoff:** high for players who are losing; the lesson is unique to this game.
 
-## 0.25 — More bosses (plan)
+## 0.25 — More bosses (built)
+
+**Built 2026-12-05 as "Three Locks". What changed from the plan below** (DESIGN.md has the final design):
+- The Choked Lock doesn't escalate: a growing Fracture made it far too hard. Its pressure is the Smoke.
+- A rule change was needed for the Mirrorborn: intent-reading cards count half of an enemy's delayed blow due next turn.
+- No new deed, one boss on floor 2, new bosses from the third loop: as recommended.
+
+The plan as written:
 
 - **What the player sees:** each loop has one of three floor-1 bosses. It's rolled when the loop is, and the boss node at the top of the map names it from the first step. Scouting the Shift (1.5 Echo-hours) also names the boss.
 - **From:** Slay the Spire (three bosses per act, shown on the map); Balatro (the boss rule shown before you commit).
@@ -124,7 +131,14 @@ I'd build the Patient and the Choked Lock: they differ most from the Grieving Lo
 
 **Effort:** Medium (most of it is tuning and art). **Payoff:** high.
 
-## 0.26 — Etchings (plan)
+## 0.26 — Etchings (built)
+
+**Built 2026-12-05. What changed from the plan below** (DESIGN.md has the final design):
+- **No enemy balance pass was needed.** An etching turned out to be worth a little less than a rest, so win rates didn't rise.
+- Deep also deepens Drowse. Multi-hit attacks get +1 a hit from Keen.
+- Cards with hand-written text only get Swift, Lasting or Echoing.
+
+The plan as written:
 
 - **What the player sees:** Shrines gain **Etch**. Pick a card, then choose one of two etchings offered for it. The card keeps the etching for the loop, shows a small mark, and its text shows the new numbers.
 - **From:** Slay the Spire's rest-or-upgrade campfire; Monster Train's generic upgrade stones.

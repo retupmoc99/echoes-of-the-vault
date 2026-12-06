@@ -61,6 +61,7 @@ export function dailySetup(save: SaveData, day: string, content: Content): RunSe
     chorus: chorusFrom(save.echoes, content),
     daily: day,
     omenId: omenForDay(day, content).id,
+    variedBosses: true,
   };
 }
 

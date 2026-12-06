@@ -58,7 +58,7 @@ export const HINTS = {
   },
   shrine: {
     title: 'Shrines',
-    text: 'Rest to heal, or cut a weak card from your deck. HP does not return between fights otherwise.',
+    text: 'Rest to heal, cut a weak card from your deck, or etch a card to make it stronger for the rest of the loop. One rite per Shrine. HP does not return between fights otherwise.',
   },
   'run-end': {
     title: 'An Echo remains',

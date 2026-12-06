@@ -147,6 +147,8 @@ Add to the style prompt: `a single subject, the whole subject in frame, centred,
 | warden-unmade | 210 blue | a fallen warden in broken armour, face a void, blue-white sigil eyes, sword lowered |
 | lens-tyrant | 300 magenta | a colossal floating eye-lens cracked with magenta light, orbiting fragments |
 | grieving-lock | 280 violet | an immense round vault-door lock mechanism of four concentric metal rings, a sorrowful weeping face of violet light at its centre, heavy chains, no body |
+| patient-lock | 165 jade | an immense round vault-door lock built like a great clock face, twelve heavy bronze bolts around its rim, a single huge pendulum hanging below it, a calm closed eye of jade light at its centre, no body |
+| choked-lock | 30 ember orange | an immense round vault-door lock blackened with soot, thick grey smoke pouring from its keyhole and seams, dull ember-orange glow behind the cracks, heavy scorched chains, no body |
 | the-sleeper | 320 magenta | a vast half-formed dreaming colossus curled in on itself, featureless face of smooth stone with many closed glowing eyes along its body, trailing threads of magenta light, no body detail below the waist, ancient and enormous |
 | drowned-bellringer | 190 cyan | a drowned bell-ringer made of waterlogged rags and chains, a huge cracked bronze bell hanging where its head should be, dripping water, pale cyan glow |
 | hollow-pilgrim | 35 amber | a hollow hunched pilgrim of empty robes and a walking staff, no face under the hood, a single small amber lantern glow inside the robes |

@@ -10,6 +10,7 @@
  */
 import { BALANCE } from '../../data/balance';
 import { GIFT_EVENT } from '../idle/lesson';
+import { etchCard } from './etch';
 import { createCombat, step } from '../combat/combat';
 import { createRng, rngPick, rngWeighted } from '../rng';
 import type {
@@ -93,6 +94,7 @@ export function createRun(setup: RunSetup, content: Content): RunState {
   if (setup.extraRelicPool?.length) run.extraRelicPool = [...setup.extraRelicPool];
   if (omen) applyOmenStart(run, omen, content);
   addCorruption(run, shift.mods.startCorruption ?? 0, content, []);
+  run.bossEncounterId = rollBoss(setup, run.awakeningStage, content);
   // The parting gift: a short event before the first step. It isn't a map node.
   if (setup.gift && content.events[GIFT_EVENT]) {
     run.phase = 'node';
@@ -202,6 +204,13 @@ function apply(r: RunState, action: RunAction, content: Content, events: CombatE
       notices.push(`${content.cards[removed].name} is gone.`);
       return undefined;
     }
+    case 'shrineEtch': {
+      const error = etchCard(r, action.deckIndex, action.etchedId, content);
+      if (error) return error;
+      r.stats.cardsEtched = (r.stats.cardsEtched ?? 0) + 1;
+      backToMap(r);
+      return undefined;
+    }
     case 'shrineRemove':
       if (r.node?.kind !== 'shrine') return 'There is no shrine here.';
       if (r.deck.length <= BALANCE.shrine.minDeckSize) return 'Your deck is already thin.';
@@ -296,6 +305,32 @@ function milesFor(r: RunState, node: MapNode, content: Content): number {
 /** Shiftwright: each fight starts in the Aspect matching the loop's Shift. */
 const SHIFT_ASPECT: Record<string, Aspect> = { 'drowned-halls': 'drowned', 'fractured-sky': 'fractured', 'choir-awake': 'choir' };
 
+/** Floor 1's bosses at this Awakening stage, in content order. A boss that replaces another (the Sleeper) takes the chamber outright. */
+function floorOneBosses(awakeningStage: number, content: Content): EncounterDef[] {
+  const usable = Object.values(content.encounters).filter((e) => e.tier === 'boss' && (e.floor ?? 1) === 1 && (e.minAwakening ?? 0) <= awakeningStage);
+  const usurper = usable.find((e) => e.replaces);
+  return usurper ? [usurper] : usable;
+}
+
+/**
+ * Which boss waits at the bottom of floor 1. Rolled from its own seed, not the
+ * loop's generator, so adding bosses changed nothing else about a seed.
+ */
+function rollBoss(setup: RunSetup, awakeningStage: number, content: Content): string | undefined {
+  const bosses = floorOneBosses(awakeningStage, content);
+  if (!bosses.length) return undefined;
+  const forced = bosses.find((e) => e.id === setup.bossEncounterId);
+  if (forced) return forced.id;
+  if (!setup.variedBosses || bosses.length === 1) return bosses[0].id;
+  return rngPick(createRng(`${setup.seed}:boss`), bosses).id;
+}
+
+/** The encounter in floor 1's boss chamber: the one rolled with the loop, or the first Lock for loops begun before bosses varied. */
+export function bossEncounter(r: RunState, content: Content): EncounterDef | undefined {
+  const bosses = floorOneBosses(r.awakeningStage, content);
+  return bosses.find((e) => e.id === r.bossEncounterId) ?? bosses[0];
+}
+
 function encounterPool(node: MapNode, awakeningStage: number, floor: number, content: Content): EncounterDef[] {
   // Awakening-gated encounters join at their stage and push out the ones they replace.
   const usable = Object.values(content.encounters).filter((e) => (e.minAwakening ?? 0) <= awakeningStage && (e.floor ?? 1) === floor);
@@ -328,7 +363,9 @@ function startFight(r: RunState, node: MapNode, content: Content, events: Combat
   const pool = encounterPool(node, r.awakeningStage, r.floor, content);
   // Prefer encounters not yet seen this loop, so fights don't repeat.
   const fresh = pool.filter((e) => !r.seenEncounters.includes(e.id));
-  const encounter = rngPick(r.rng, fresh.length ? fresh : pool);
+  // The roll is always made, so the generator's sequence doesn't depend on the node. Floor 1's boss was chosen with the loop.
+  const rolled = rngPick(r.rng, fresh.length ? fresh : pool);
+  const encounter = (node.type === 'boss' && r.floor === 1 ? bossEncounter(r, content) : undefined) ?? rolled;
   r.seenEncounters.push(encounter.id);
 
   // Awakening stage 3+: elites carry a random affix. (Rolled only then, so

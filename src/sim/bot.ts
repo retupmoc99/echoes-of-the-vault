@@ -11,14 +11,36 @@
  * - Events: the first option it can afford. Caches: the first clean relic.
  */
 import type { CardDef, CombatAction, Content, RunAction, RunState } from '../engine';
-import { draftPick } from './draft';
-import { GIFT_EVENT, canSearchShrine, cardCost, livingEnemies, needsTarget, optionAvailable, previewIntent, reachableNodes } from '../engine';
+import { cardValue, draftPick } from './draft';
+import { GIFT_EVENT, etchOffers, canSearchShrine, cardCost, livingEnemies, needsTarget, optionAvailable, previewIntent, reachableNodes } from '../engine';
 
 const RARITY_RANK: Record<string, number> = { curse: -1, starter: 0, common: 1, uncommon: 2, rare: 3 };
 
 /** How the bot picks reward cards: draft (default), the old rarest-first, or none at all. */
 export type PickMode = 'draft' | 'rarest' | 'none';
 let pickMode: PickMode = 'draft';
+/** Whether the bot uses the Shrine's Etch rite (SIM_ETCH=0 turns it off, to measure what Etchings are worth). */
+let botEtches = true;
+let etchAboveHp = 0.8;
+export function setBotEtchHp(ratio: number): void {
+  etchAboveHp = ratio;
+}
+export function setBotEtches(on: boolean): void {
+  botEtches = on;
+}
+
+/** The etching worth most, by the drafter's value per Resonance. */
+function bestEtch(r: RunState, content: Content): { deckIndex: number; etchedId: string; gain: number } | undefined {
+  let best: { deckIndex: number; etchedId: string; gain: number } | undefined;
+  r.deck.forEach((id, deckIndex) => {
+    for (const etchedId of etchOffers(r, deckIndex, content)) {
+      const gain = cardValue(content.cards[etchedId]) - cardValue(content.cards[id]);
+      if (!best || gain > best.gain) best = { deckIndex, etchedId, gain };
+    }
+  });
+  return best;
+}
+
 /** Which parting gift the bot takes (SIM_GIFT=1..3): max HP, a relic, or a removal. */
 let giftChoice = 0;
 export function setBotGift(index: number): void {
@@ -45,9 +67,15 @@ export function nextBotAction(r: RunState, content: Content): RunAction {
   switch (node.kind) {
     case 'shrine': {
       if (r.options.shrinePurge && r.corruption >= 3) return { type: 'shrinePurge' };
+      // Rest when hurt. With a good etching on offer the bot rests a little later (SIM_ETCH_HP sets how hurt).
+      const etchFirst = botEtches && hpRatio >= etchAboveHp ? bestEtch(r, content) : undefined;
+      if (etchFirst && etchFirst.gain >= 1.5) return { type: 'shrineEtch', deckIndex: etchFirst.deckIndex, etchedId: etchFirst.etchedId };
       if (hpRatio < 0.8) return { type: 'shrineRest' };
       const curse = r.deck.findIndex((id) => content.cards[id].type === 'curse');
       if (curse >= 0) return { type: 'shrineRemove', deckIndex: curse };
+      // Etch the card that gains most, if the gain is real; else thin the deck.
+      const etch = botEtches ? bestEtch(r, content) : undefined;
+      if (etch && etch.gain >= 1.5) return { type: 'shrineEtch', deckIndex: etch.deckIndex, etchedId: etch.etchedId };
       const starter = r.deck.findIndex((id) => content.cards[id].rarity === 'starter' && content.cards[id].type === 'strike');
       if (starter >= 0 && r.deck.length > 8) return { type: 'shrineRemove', deckIndex: starter };
       if ((r.toll ?? 0) >= 4 && r.deck.length > 8 && starter >= 0) return { type: 'shrineTithe', deckIndex: starter };

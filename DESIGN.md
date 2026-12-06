@@ -215,6 +215,7 @@ How Shifts work:
 | Sentinel + Choir Shard | late | | Mixed pair |
 | **Warden Unmade** | elite | 74–80 | Cycle: Mark (2 Exposed + 1 Weakened) → Execute 16 → Riposte (10 Ward + 6) |
 | **Lens Tyrant** | elite | 70–76 | Cycle: Focus (+3 Fracture) → Beam 6×2 → Refract (12 Ward + 2 Bleed). Grows stronger *and* bleeds itself: a race. |
+| **The Patient Lock**, **The Choked Lock** | boss | 108–118 | Floor 1's other two bosses (0.25): see "Three Locks". |
 | **The Grieving Lock** | boss | 118–124 | Opens with Toll, then Shatter 12 (+1 Fracture) → Litany 4×3 → Bind (3 Bleed + 2 Exposed) → Toll (10 Ward + 1 Weakened). *0.21.2: was 140–148 HP and 15 Ward; no player had beaten it.* |
 
 Enemies use Fracture too: it makes them hit harder and hurts them every turn.
@@ -355,6 +356,46 @@ Built in 0.21. Full designs: `docs/design/sin-eater.md`, `mirrorborn.md`, `shift
   - Ward gained at the very start of a fight (Sleeper's Eye, Ash Crown) used to be wiped before your first turn.
   - "Retain Ward" lasts the whole fight. It's only used where that's intended.
 - **Balance note (0.21.0):** the old bot won *more* with no card rewards (the Relic-Breaker 56% against 36% with them), because it took the rarest card, not the best.
+
+### Etchings (0.26.0)
+Shrines have a third rite, **Etch**: pick a card, then one of up to two etchings the Shrine offers for it. The card keeps it for the loop, shows a ✦ mark and a "+" after its name, and its text shows the new numbers.
+
+| Etching | Effect | Fits |
+|---|---|---|
+| Keen | Damage a quarter higher, at least +2 (+1 a hit for multi-hit attacks) | Cards that deal damage |
+| Warded | Ward a quarter higher, at least +2 | Cards that give Ward |
+| Deep | +1 of each status it puts on foes | Cards that apply Fracture, Bleed, Weakened, Exposed or Drowse to foes |
+| Swift | Costs 1 less | Cards that cost 2 or more |
+| Lasting | Loses Fade | Cards with Fade |
+| Echoing | Gains Echo | Cards that cost 1 or less, with no Echo or Fade; offered about one time in three |
+
+- **One etching per card.** Curses, do-nothing cards, lent cards and already-etched cards can't be etched.
+- **Cards with hand-written text** (37 of them) only get Swift, Lasting or Echoing: their text couldn't follow changed numbers.
+- **The offer never re-rolls:** it's seeded from the loop, the Shrine and the card (`etchOffers`).
+- **How it's built** (`engine/run/etch.ts`): an etched card is a generated variant with the id `<card>~<etching>`, a `baseId` and an `etch` field, made when the content loads (the same trick as lent cards). Decks stay lists of ids: no save migration, and fights, Echo snapshots and History work unchanged. Reward pools list base ids, so etched cards only come from Shrines. An Echo that carried an etched card teaches the plain card.
+- **Balance: no enemy changes were needed.** The plan expected win rates to rise 5 to 10 points. In the sim (400 loops, random boss), a bot that etches only when healthy gains about 1 point. A bot that etches *instead of resting* loses: about even at 60% HP, −7 at 40%, and −20 if it never rests. So an etching is worth a little less than a rest: a real choice, not a power spike. `SIM_ETCH=0` turns the bot's etching off and `SIM_ETCH_HP` sets how hurt it will still etch.
+- **Shrine layout:** with five or six rites (Rest, Cut, Etch, plus a Tollkeeper's Tithe, Search, Purge) the big icon is dropped and the list scrolls if it must. All six fit at 320×700.
+
+### Three Locks (0.25.0)
+Floor 1 has three bosses. The loop's boss is rolled when the loop is (`bossEncounterId`), from its own seed so nothing else about a seed changed. The map names it under the boss node from the first step, and reading the Shift by Scouting names it too.
+- **A player's first two loops** always end at the Grieving Lock; the others join from the third (`BALANCE.bosses`). The Daily always rolls among all three.
+- **At Awakening stage 5** the Sleeper takes the chamber, whichever Lock was rolled. Loops begun before 0.25 keep the Grieving Lock.
+
+| Lock | The question | How it fights |
+|---|---|---|
+| The Grieving Lock | Can you out-race it? | Fracture that never fades: every Shatter makes it hit harder. |
+| The Patient Lock (108–114 HP) | Can you block at the right time? | Opens with a Counted Blow: 21 damage that lands two turns later, shown on the timeline. Then Tick 5 → Brace (10 Ward, 1 Weakened) → Counted Blow again. Stage 4+: at half HP it hurries (18 a turn later, 9 between). |
+| The Choked Lock (112–118 HP) | Is your deck clean? | Billow (2 Smoke into your discard, 8) → Choke (12, 1 Weakened) → Gasp (5, 8 Ward, 1 Smoke). Smoke is a do-nothing card. Stage 4+: at half HP it burns (12, then 5×2 and 2 Smoke). |
+
+- **Rule change:** an enemy's own delayed blow that lands on its next turn counts as *intended* damage for intent-reading cards (the Mirrorborn), at half. Without it the Glass Wall kit beat the Patient Lock 41% of the time; counted in full, the Mirrorborn beat it 83%. This also applies to the Sleeper's dreams and the Well's waves.
+- **Bot** (400 loops, stage 0, win rate per Warden in the order RB, HT, EC, Somnant, SE, Mirrorborn, Shiftwright, Pilgrim, TK):
+  - Grieving: 70 63 65 68 62 65 68 67 68
+  - Patient: 72 64 66 67 66 81 68 73 64
+  - Choked: 63 65 70 61 66 59 67 69 69
+  - Rolled at random: 68 67 66 66 66 67 70 68 67
+  - Every kit is 58–84% against the Patient Lock and 59–73% against the Choked Lock. The Mirrorborn is the Patient Lock's counter and the weakest against the Choked Lock.
+  - `SIM_BOSS=<id>` forces a boss; `SIM_BOSS=any` rolls one.
+- **First drafts:** the Patient Lock at 22 damage and 112–118 HP was too hard (48–67%), then too easy at 19 (71–79%). The Choked Lock was far too easy (76–90%), then far too hard with a growing Fracture (23–46%).
 
 ### A kinder start (0.24.0)
 Two things at the start of a loop. Neither needed a save migration.

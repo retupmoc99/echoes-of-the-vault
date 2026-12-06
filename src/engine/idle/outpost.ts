@@ -12,6 +12,7 @@ import { advanceIdle, researchComplete } from './idle';
 import { startDaily } from './daily';
 import { requirementMet } from './deeds';
 import { teachBlock, teachable } from './lesson';
+import { bossEncounter } from '../run/run';
 import { closeLoop, nextRunPreview, prepareNextLoop, ringShiftBell, startLoop } from './loop';
 
 export type OutpostAction =
@@ -149,6 +150,8 @@ export interface ScoutInfo {
   shiftKnown: boolean;
   /** Revealed rows of the next map (empty until enough scouting). */
   rows: MapNode[][];
+  /** The boss at the bottom of the next loop's first floor, once the Shift is known and bosses vary. */
+  bossEnemyId?: string;
 }
 
 /** What Scouts have learned about the next loop. */
@@ -157,8 +160,10 @@ export function scoutInfo(save: SaveData, content: Content): ScoutInfo {
   const scouting = save.outpost.scouting;
   const shiftKnown = scouting >= I.scoutShiftHours;
   let rows: MapNode[][] = [];
+  const preview = shiftKnown ? nextRunPreview(prepareNextLoop(save, content), content) : null;
+  // Reading the Shift also shows which Lock waits below (from the loop bosses start to vary).
+  const boss = preview && save.meta.loops >= BALANCE.bosses.variedFromLoop ? bossEncounter(preview, content) : undefined;
   if (scouting >= I.scoutMapHours) {
-    const preview = nextRunPreview(prepareNextLoop(save, content), content);
     if (preview) {
       for (const node of Object.values(preview.map.nodes)) {
         if (node.row < I.scoutMapRows) (rows[node.row] ??= []).push(node);
@@ -166,5 +171,5 @@ export function scoutInfo(save: SaveData, content: Content): ScoutInfo {
       rows = rows.map((r) => r.sort((a, b) => a.col - b.col));
     }
   }
-  return { scouting, shiftKnown, rows };
+  return { scouting, shiftKnown, rows, ...(boss ? { bossEnemyId: boss.enemies[0] } : {}) };
 }

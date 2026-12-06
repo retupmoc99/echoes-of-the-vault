@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.26.0 — Etchings (2026-12-05)
+
+### Added
+- **Etch a card at a Shrine:** a third rite beside Rest and Cut. Pick a card, then one of up to two etchings offered for it. The card keeps it for the rest of the loop.
+  - **Keen:** more damage. **Warded:** more Ward. **Deep:** +1 of the statuses it applies. **Swift:** costs 1 less. **Lasting:** loses Fade. **Echoing:** gains Echo (offered rarely).
+  - One etching per card. Etched cards show a ✦ mark and a "+" after their name.
+
+### Changed
+- The Shrine screen fits all its rites on a narrow phone, even with a Tollkeeper's Tithe, Search and Purge showing.
+
+## 0.25.0 — Three Locks (2026-12-05)
+
+### Added
+- **Two new bosses for floor 1.** From your third loop, each loop ends at one of three Locks, and the map names it from the first step. Scouting the Shift names it too.
+  - **The Patient Lock** waits behind Ward, then lands a 21-damage blow you can see coming two turns out.
+  - **The Choked Lock** fills your deck with Smoke, cards that do nothing.
+  - At Awakening stage 5 the Sleeper still takes their place.
+
+### Changed
+- **Reading delayed blows:** cards that read an enemy's intended damage (the Mirrorborn's) now count half of a delayed blow that lands on its next turn.
+
 ## 0.24.0 — A kinder start (2026-12-05)
 
 ### Added

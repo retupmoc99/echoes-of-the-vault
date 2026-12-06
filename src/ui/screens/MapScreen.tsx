@@ -6,7 +6,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { CONTENT } from '../../data';
 import { NODE_INFO } from '../../data/nodeTypes';
-import { reachableNodes, type MapNode, type RunAction, type RunState } from '../../engine';
+import { bossEncounter, reachableNodes, type MapNode, type RunAction, type RunState } from '../../engine';
 import { useScreenAtmosphere } from '../art';
 import { HintSlot } from '../hints';
 import { NodeIcon } from '../components/NodeIcon';
@@ -53,14 +53,12 @@ export function MapScreen({ run, error, dispatch, onMenu }: Props) {
     dispatch({ type: 'chooseNode', nodeId: id });
   };
 
+  // Who waits in the boss chamber: one of the Locks (rolled with the loop), the Sleeper at stage 5, or the Well below.
+  const bossEnemy = run.floor > 1 ? CONTENT.enemies['bottom-of-the-well'] : CONTENT.enemies[bossEncounter(run, CONTENT)?.enemies[0] ?? ''];
+  const bossMeta = bossEnemy ? { name: bossEnemy.name, description: `${bossEnemy.flavor} ${run.floor > 1 ? "Floor 2's boss." : 'The boss of this loop.'}` } : NODE_INFO.boss;
+
   const tapNode = (node: MapNode) => {
-    // At Awakening stage 5 the boss chamber holds the Sleeper instead of the Lock.
-    const meta =
-      node.type === 'boss' && run.floor > 1
-        ? { name: 'The Bottom of the Well', description: 'Everything that falls in the vault ends up here. Floor 2\'s boss.' }
-        : node.type === 'boss' && run.awakeningStage >= 5
-          ? { name: 'The Sleeper', description: 'It waits at the bottom now. It remembers everything you fought on the way down.' }
-          : NODE_INFO[node.type];
+    const meta = node.type === 'boss' ? bossMeta : NODE_INFO[node.type];
     if (!reachable.has(node.id)) {
       setSelected(undefined);
       setInfo(`${meta.name}: ${meta.description}`);
@@ -121,12 +119,16 @@ export function MapScreen({ run, error, dispatch, onMenu }: Props) {
                 className={`map-node ${state} ${node.id === run.position ? 'current' : ''} ${node.id === selected ? 'selected' : ''} ${node.type === 'boss' ? 'boss' : ''}`}
                 style={{ left: `${node.x * 100}%`, top: yOf(node), ['--hue' as string]: NODE_INFO[node.type].hue }}
                 onClick={() => tapNode(node)}
-                aria-label={NODE_INFO[node.type].name}
+                aria-label={node.type === 'boss' ? bossMeta.name : NODE_INFO[node.type].name}
               >
                 <NodeIcon type={node.type} size={node.type === 'boss' ? 32 : 22} />
               </button>
             );
           })}
+          {/* The boss is named from the first step, so you can build for it. */}
+          <span className="map-boss-name" style={{ top: yOf(map.nodes[map.bossId]) + 36 }}>
+            {bossMeta.name}
+          </span>
         </div>
       </div>
 

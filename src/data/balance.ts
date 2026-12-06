@@ -182,6 +182,9 @@ export const BALANCE = {
     nameless: { hp: 8, deck: ['grave-strike', 'grave-strike', 'grave-strike', 'shroud', 'shroud', 'shroud'] },
   },
 
+  /** Floor 1's boss is rolled among every Lock once this many loops have closed. */
+  bosses: { variedFromLoop: 2 },
+
   /** An Echo's lesson: Stability the teaching Echo loses when the loop starts. */
   lesson: { stabilityCost: 15 },
 

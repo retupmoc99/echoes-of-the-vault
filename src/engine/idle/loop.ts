@@ -61,6 +61,8 @@ export function nextRunPreview(save: SaveData, content: Content): RunState | nul
       extraRelicPool: deepRelicsFor(save, content),
       extraCards: lesson ? [lentId(lesson.cardId, content)] : [],
       gift: giftDue(save),
+      // The first loops always end at the first Lock; the others join from the third.
+      variedBosses: save.meta.loops >= BALANCE.bosses.variedFromLoop,
     },
     content,
   );
