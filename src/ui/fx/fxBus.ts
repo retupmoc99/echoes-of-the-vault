@@ -6,6 +6,7 @@
  * enemy's events so they read as separate blows.
  */
 import type { CombatEvent } from '../../engine';
+import { ms } from './speed';
 
 type Listener = (event: CombatEvent) => void;
 
@@ -20,7 +21,7 @@ export function onFx(listener: Listener): () => void {
 export function emitFx(events: CombatEvent[]): void {
   let delay = 0;
   for (const event of events) {
-    if (event.type === 'enemyMove') delay += ENEMY_MOVE_GAP_MS;
+    if (event.type === 'enemyMove') delay += ms(ENEMY_MOVE_GAP_MS);
     const fire = () => listeners.forEach((l) => l(event));
     if (delay === 0) fire();
     else setTimeout(fire, delay);

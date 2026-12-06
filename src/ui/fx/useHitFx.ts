@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { onFx } from './fxBus';
+import { ms } from './speed';
 
 export interface Floater {
   id: number;
@@ -20,11 +21,11 @@ export function useHitFx(targetId: string) {
     const add = (text: string, kind: Floater['kind']) => {
       const id = nextId.current++;
       setFloaters((f) => [...f, { id, text, kind }]);
-      setTimeout(() => setFloaters((f) => f.filter((x) => x.id !== id)), FLOATER_MS);
+      setTimeout(() => setFloaters((f) => f.filter((x) => x.id !== id)), ms(FLOATER_MS));
     };
     const flash = () => {
       setFlashing(true);
-      setTimeout(() => setFlashing(false), FLASH_MS);
+      setTimeout(() => setFlashing(false), ms(FLASH_MS));
     };
 
     return onFx((e) => {

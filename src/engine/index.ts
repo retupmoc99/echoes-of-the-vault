@@ -2,6 +2,7 @@
 export * from './types';
 export * from './rng';
 export { createCombat, step, defaultCombatModifiers } from './combat/combat';
+export { canUndo } from './combat/undo';
 export { attackDamage } from './combat/damage';
 export { needsTarget, resolveAmount } from './combat/effects';
 export { cardCost } from './combat/deck';

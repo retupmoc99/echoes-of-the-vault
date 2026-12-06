@@ -16,6 +16,7 @@ import {
   activeDeeds,
   deedStatus,
   advanceIdle,
+  canUndo,
   exportSave,
   importSave,
   loadSave,
@@ -30,6 +31,7 @@ import {
   type IdleReport,
   type OutpostAction,
   type RunAction,
+  type RunState,
   type SaveData,
 } from '../engine';
 import { emitFx } from '../ui/fx/fxBus';
@@ -167,16 +169,26 @@ export function useGame() {
     };
   }, [tick]);
 
+  // Undo: the loop as it stood before each card play that revealed nothing new
+  // (see engine/combat/undo.ts). Memory only; anything else clears it.
+  const undoStack = useRef<RunState[]>([]);
+  const [undoCount, setUndoCount] = useState(0);
+  const clearUndo = useCallback(() => {
+    undoStack.current = [];
+    setUndoCount(0);
+  }, []);
+
   // ── Outpost ──
   const outpost = useCallback(
     (action: OutpostAction) => {
+      clearUndo();
       const result = outpostStep(saveRef.current, action, Date.now(), CONTENT);
       commit(result.save);
       setError(result.error);
       pushNotices(reportToNotices(result.report));
       return !result.error;
     },
-    [commit, pushNotices],
+    [clearUndo, commit, pushNotices],
   );
 
   // ── Inside a loop ──
@@ -190,12 +202,25 @@ export function useGame() {
         return;
       }
       setError(undefined);
+      const before = current.run.combat;
+      const after = result.run.combat;
+      if (action.type === 'combat' && before && after && canUndo(before, after, action.action)) undoStack.current.push(current.run);
+      else undoStack.current = [];
+      setUndoCount(undoStack.current.length);
       commit({ ...current, run: result.run });
       emitFx(result.events);
       pushNotices(result.notices);
     },
     [commit, pushNotices],
   );
+
+  const undo = useCallback(() => {
+    const previous = undoStack.current.pop();
+    setUndoCount(undoStack.current.length);
+    if (!previous || !saveRef.current.run) return;
+    setError(undefined);
+    commit({ ...saveRef.current, run: previous });
+  }, [commit]);
 
   const dismissNotice = useCallback((id: number) => setNotices((n) => n.filter((x) => x.id !== id)), []);
 
@@ -215,6 +240,7 @@ export function useGame() {
       if (!result.ok) return result.error;
       // Keep the save being replaced, just in case.
       storage.setItem(`${SAVE_KEY}.beforeImport`, JSON.stringify(saveRef.current));
+      clearUndo();
       const now = Date.now();
       commit(advanceIdle(prepareNextLoop(result.save, CONTENT), now, CONTENT).save);
       setAwayReport(null);
@@ -222,19 +248,20 @@ export function useGame() {
       pushNotices(['Save restored. The loop remembers you.']);
       return undefined;
     },
-    [commit, pushNotices, storage],
+    [clearUndo, commit, pushNotices, storage],
   );
 
   // ── Start over ──
   const resetGame = useCallback(() => {
     // Keep the old save on the device, just in case (like a restore does).
     storage.setItem(`${SAVE_KEY}.beforeReset`, JSON.stringify(saveRef.current));
+    clearUndo();
     const now = Date.now();
     commit(advanceIdle(prepareNextLoop(resetSave(saveRef.current, now), CONTENT), now, CONTENT).save);
     setAwayReport(null);
     setError(undefined);
     pushNotices(['A new vault. Nothing remembers you yet.']);
-  }, [commit, pushNotices, storage]);
+  }, [clearUndo, commit, pushNotices, storage]);
 
   const updateSettings = useCallback(
     (patch: Partial<SaveData['settings']>) => commit({ ...saveRef.current, settings: { ...saveRef.current.settings, ...patch } }),
@@ -252,6 +279,8 @@ export function useGame() {
     dismissAwayReport: () => setAwayReport(null),
     outpost,
     dispatch,
+    /** Take back the last card play, when that is allowed. */
+    undo: undoCount > 0 ? undo : undefined,
     updateSettings,
     exportCode,
     importCode,

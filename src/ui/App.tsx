@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { setHapticsEnabled } from './fx/haptics';
+import { setFastMode } from './fx/speed';
 import { setVolumes, unlockAudio } from './audio/core';
 import { refreshMusic } from './audio/music';
 import { playSfx } from './audio/sfx';
@@ -21,6 +22,7 @@ export function App() {
   const sound = game.save.settings.sound ?? 0.65;
   const music = game.save.settings.music ?? 0.35;
   useEffect(() => setHapticsEnabled(game.save.settings.haptics), [game.save.settings.haptics]);
+  useEffect(() => setFastMode(Boolean(game.save.settings.fast)), [game.save.settings.fast]);
   useEffect(() => {
     setVolumes(sound, music);
     refreshMusic();
@@ -43,6 +45,7 @@ export function App() {
         run={game.run}
         error={game.error}
         dispatch={game.dispatch}
+        onUndo={game.undo}
         onMenu={() => setView('outpost')}
         onLoopDone={() => {
           game.finishLoop();

@@ -407,6 +407,10 @@ function ArchiveSettings({ save, onSettings, outpost, backup, onRestored }: Arch
         <span>Haptics</span>
         <span>{hapticsSupported() ? (s.haptics ? 'On' : 'Off') : 'Not supported on this device'}</span>
       </button>
+      <button className="ghost-btn wide setting" onClick={() => onSettings({ fast: !s.fast })}>
+        <span>Speed</span>
+        <span>{s.fast ? 'Fast' : 'Normal'}</span>
+      </button>
       <button className="ghost-btn wide setting" onClick={() => onSettings({ hints: !s.hints })}>
         <span>Hints</span>
         <span>{s.hints ? 'On' : 'Off'}</span>
@@ -464,7 +468,7 @@ function StartOver({ onReset }: { onReset: () => void }) {
   return (
     <div className="start-over">
       <p className="record">
-        This erases every loop, Echo, Shard, Warden, kit, deed and research, including test-mode unlocks. The vault starts again as on your first visit. Sound, music and haptics are kept.
+        This erases every loop, Echo, Shard, Warden, kit, deed and research, including test-mode unlocks. The vault starts again as on your first visit. Sound, music, haptics and speed are kept.
       </p>
       <p className="record warn">Copy a save code above first if you might want this progress back.</p>
       <div className="row">

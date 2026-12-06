@@ -10,11 +10,13 @@ interface Props {
   run: RunState;
   error?: string;
   dispatch: (a: RunAction) => void;
+  /** Present only while the last card play can be taken back. */
+  onUndo?: () => void;
   onMenu: () => void;
   onLoopDone: () => void;
 }
 
-export function RunView({ run, error, dispatch, onMenu, onLoopDone }: Props) {
+export function RunView({ run, error, dispatch, onUndo, onMenu, onLoopDone }: Props) {
   if (run.phase === 'ended') return <RunEndScreen run={run} onDone={onLoopDone} />;
 
   const node = run.node;
@@ -34,6 +36,7 @@ export function RunView({ run, error, dispatch, onMenu, onLoopDone }: Props) {
           label={`${run.floor > 1 ? '⇩ ' : ''}Depth ${(run.depthBase ?? 0) + mapNode.row + 1} · ${CONTENT.encounters[node.encounterId].tier === 'boss' && node.encounterId !== 'grieving-lock' ? CONTENT.enemies[CONTENT.encounters[node.encounterId].enemies[0]].name : NODE_INFO[mapNode.type].name}`}
           tier={CONTENT.encounters[node.encounterId].tier}
           dispatch={(action) => dispatch({ type: 'combat', action })}
+          onUndo={onUndo}
           onMenu={onMenu}
           onContinue={() => dispatch({ type: 'leave' })}
           bgKeys={[...(run.floor > 1 ? ['floor-2'] : []), `shift-${run.vaultShiftId}`, 'combat']}

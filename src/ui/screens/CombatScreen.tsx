@@ -25,6 +25,7 @@ import { RelicBar } from '../components/RelicBar';
 import { StatusChips } from '../components/StatusChips';
 import { ResourceChip } from '../components/ResourceChip';
 import { layoutRect } from '../uiScale';
+import { ms } from '../fx/speed';
 
 interface Props {
   state: CombatState;
@@ -33,6 +34,8 @@ interface Props {
   label: string;
   tier: 'normal' | 'elite' | 'boss';
   dispatch: (a: CombatAction) => void;
+  /** Present only while the last card play can be taken back. */
+  onUndo?: () => void;
   onMenu: () => void;
   /** Called from the end-of-fight overlay. */
   onContinue: () => void;
@@ -51,6 +54,7 @@ interface Ghost {
   dy: number;
 }
 const GHOST_MS = 420;
+const SHAKE_MS = 280;
 
 const OUTCOME = {
   won: {
@@ -77,7 +81,7 @@ function useElementHeight(ref: React.RefObject<HTMLElement | null>): number | un
   return height;
 }
 
-export function CombatScreen({ state, error, label, tier, dispatch, onMenu, onContinue, bgKeys = ['combat'], classId }: Props) {
+export function CombatScreen({ state, error, label, tier, dispatch, onUndo, onMenu, onContinue, bgKeys = ['combat'], classId }: Props) {
   useScreenAtmosphere(...bgKeys);
   const enemiesRef = useRef<HTMLElement>(null);
   const enemyArea = useElementHeight(enemiesRef);
@@ -124,7 +128,7 @@ export function CombatScreen({ state, error, label, tier, dispatch, onMenu, onCo
       const to = layoutRect(toEl);
       const ghost: Ghost = { key: `${selected.uid}-${Date.now()}`, cardId: selected.cardId, from, dx: to.left + to.width / 2 - (from.left + from.width / 2), dy: to.top + to.height / 2 - (from.top + from.height / 2) };
       setGhosts((g) => [...g, ghost]);
-      setTimeout(() => setGhosts((g) => g.filter((x) => x.key !== ghost.key)), GHOST_MS);
+      setTimeout(() => setGhosts((g) => g.filter((x) => x.key !== ghost.key)), ms(GHOST_MS));
     }
     dispatch({ type: 'playCard', uid: selected.uid, targetId: aim, pickUid });
     setSelectedUid(undefined);
@@ -162,6 +166,7 @@ export function CombatScreen({ state, error, label, tier, dispatch, onMenu, onCo
         candidates={[
           ['combat-cards', true],
           ['combat-intents', true],
+          ['undo', Boolean(onUndo)],
           ['overload', state.piles.hand.some((c) => CONTENT.cards[c.cardId].type === 'overload')],
           ['timeline', state.timeline.length > 0],
           ['echo-copy', state.piles.hand.some((c) => c.ephemeral)],
@@ -259,6 +264,20 @@ export function CombatScreen({ state, error, label, tier, dispatch, onMenu, onCo
         <button className="pile" onClick={() => setInfo(`Discard: ${state.piles.discard.length}. Faded: ${state.piles.faded.length}.`)}>
           ⟲ {state.piles.discard.length}
         </button>
+        {onUndo && state.phase === 'player' && (
+          <button
+            className="pile undo"
+            aria-label="Undo the last card"
+            onClick={() => {
+              setSelectedUid(undefined);
+              setRecalling(false);
+              buzz(HAPTIC.cardPlay);
+              onUndo();
+            }}
+          >
+            ↶<span className="undo-word"> Undo</span>
+          </button>
+        )}
         <button
           className={`primary-btn end-turn ${noMoves ? 'idle-hint' : ''}`}
           disabled={state.phase !== 'player'}
@@ -322,7 +341,7 @@ function useScreenShake(): boolean {
         if (e.type === 'attack' && e.targetId === PLAYER_ID && e.amount > e.blocked) {
           buzz(HAPTIC.playerHit);
           setShaking(true);
-          setTimeout(() => setShaking(false), 280);
+          setTimeout(() => setShaking(false), ms(SHAKE_MS));
         } else if (e.type === 'death' && e.targetId !== PLAYER_ID) {
           buzz(HAPTIC.enemyKill);
         }

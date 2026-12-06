@@ -24,6 +24,10 @@ export const HINTS = {
     title: 'Read the enemy',
     text: 'The badge above an enemy shows its next move and damage. Ward ⬡ blocks damage but fades at the start of your turn. End Turn when you are done.',
   },
+  undo: {
+    title: 'Take it back',
+    text: 'Undo ↶ takes back the last card you played. It works until something new is revealed: a card drawn, a random roll, or the end of your turn.',
+  },
   statuses: {
     title: 'Tap to learn',
     text: 'Tap any status, relic or intent to see exactly what it does. Nothing here needs guessing.',

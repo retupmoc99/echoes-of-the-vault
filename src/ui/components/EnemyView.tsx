@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CONTENT } from '../../data';
 import { ArtImg, artUrl } from '../art';
 import { onFx } from '../fx/fxBus';
+import { ms } from '../fx/speed';
 import { enemyName, previewIntent, type CombatState, type EnemyState } from '../../engine';
 import { useHitFx } from '../fx/useHitFx';
 import { Floaters } from './Floaters';
@@ -18,7 +19,7 @@ function useActing(enemyId: string): boolean {
       onFx((e) => {
         if (e.type === 'enemyMove' && e.enemyId === enemyId) {
           setActing(true);
-          setTimeout(() => setActing(false), 360);
+          setTimeout(() => setActing(false), ms(360));
         }
       }),
     [enemyId],

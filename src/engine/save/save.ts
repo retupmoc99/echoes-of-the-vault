@@ -110,6 +110,8 @@ export interface Settings {
   hintsSeen: string[];
   /** Set once test mode has unlocked the Wardens (shown in Settings; missing = never). */
   testMode?: boolean;
+  /** Halves animation timings (missing = normal speed). */
+  fast?: boolean;
   /** Effects and music volume, 0 to 1. */
   sound: number;
   music: number;
@@ -307,12 +309,12 @@ export function newSave(now: number): SaveData {
 /**
  * Start over: a brand-new save, as on first launch. Every loop, Echo, Shard,
  * unlock, deed and research is gone, and so are test-mode unlocks. Only the
- * device preferences carry over (sound, music, haptics); hints come back on.
+ * device preferences carry over (sound, music, haptics, speed); hints come back on.
  */
 export function resetSave(old: SaveData, now: number): SaveData {
   const fresh = newSave(now);
-  const { sound, music, haptics } = old.settings;
-  return { ...fresh, settings: { ...fresh.settings, sound, music, haptics } };
+  const { sound, music, haptics, fast } = old.settings;
+  return { ...fresh, settings: { ...fresh.settings, sound, music, haptics, ...(fast ? { fast } : {}) } };
 }
 
 export type LoadResult =

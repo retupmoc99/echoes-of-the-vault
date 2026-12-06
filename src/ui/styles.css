@@ -548,6 +548,24 @@ button {
   letter-spacing: 0.14em;
 }
 
+.pile.undo {
+  padding: 0 10px;
+  color: var(--text);
+  white-space: nowrap;
+}
+/* On the narrowest phones the arrow alone, so End Turn stays on one line. */
+@media (max-width: 359px) {
+  .undo-word { display: none; }
+}
+
+/* Fast mode (Settings → Speed): the feedback animations run in half the time. */
+:root[data-speed='fast'] .floater { animation-duration: 450ms; }
+:root[data-speed='fast'] .combat.shake { animation-duration: 140ms; }
+:root[data-speed='fast'] .card-ghost { animation-duration: 210ms; }
+:root[data-speed='fast'] .enemy.acting .enemy-sigil { animation-duration: 180ms; }
+:root[data-speed='fast'] .ward-badge { animation-duration: 150ms; }
+:root[data-speed='fast'] .overlay { animation-duration: 200ms; }
+
 /* ─────────────── Floating numbers ─────────────── */
 .floaters {
   position: absolute;

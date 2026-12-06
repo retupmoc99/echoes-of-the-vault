@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0 — Undo and Speed (2026-12-05)
+
+### Added
+- **Undo:** a button beside End Turn takes back the last card you played. It works until something new is revealed (a card drawn, a random roll, the end of your turn, or the end of the fight), so it can't be used to re-roll or peek. It's unlimited and free.
+- **Speed:** Archive → Settings can switch to Fast, which halves the animation times. The rules don't change.
+
 ## 0.22.0 — Start over (2026-11-28)
 
 ### Added

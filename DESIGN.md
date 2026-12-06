@@ -356,9 +356,18 @@ Built in 0.21. Full designs: `docs/design/sin-eater.md`, `mirrorborn.md`, `shift
   - "Retain Ward" lasts the whole fight. It's only used where that's intended.
 - **Balance note (0.21.0):** the old bot won *more* with no card rewards (the Relic-Breaker 56% against 36% with them), because it took the rarest card, not the best.
 
+### Undo and Speed (0.23.0)
+- **Undo:** a button beside End Turn takes back the last card played. It shows only when there is something to take back.
+  - **The rule** (`engine/combat/undo.ts`): a play can be undone if it revealed nothing new. That means the random generator didn't move, the draw pile is untouched, no ally turned over a card from its own deck, and the fight is still on. A play that fails the rule also clears every undo before it.
+  - So undo can never re-roll a result or peek at a draw. Replaying an undone turn gives the identical fight (tested).
+  - Unlimited and free, in the Daily Descent too. End Turn and the killing blow can't be undone.
+  - The history lives in memory only (the store keeps the loop as it stood before each play). Closing the app, or any action outside the fight, clears it. Nothing is added to the save.
+  - Below 360px wide the button shows only ↶, so End Turn stays on one line.
+- **Speed:** Archive → Settings has Normal or Fast (`settings.fast`, optional, no migration). Fast halves the feedback timings: the gap between enemy moves, card flight, lunges, floating numbers, shake and overlays (`ui/fx/speed.ts`, plus `:root[data-speed='fast']` in the stylesheet). Rules and sounds don't change. Start over keeps the setting.
+
 ### Start over (0.22.0)
 Archive → Settings has **Start over**, always visible. It erases every loop, Echo, Shard, Warden, kit, deed and research, and test-mode unlocks too: the save is the same as a first launch (`resetSave`).
-- **Kept:** sound, music and haptics. Hints come back on.
+- **Kept:** sound, music, haptics and speed. Hints come back on.
 - **Two separate taps:** *Start over* opens a panel that explains what is lost and suggests copying a save code first. Only *Erase and start over* inside it erases.
 - The old save is kept on the device under `eotv.save.beforeReset`, as a restore keeps `.beforeImport`. There is no button to bring it back; a save code is the way back.
 - It exists because test mode can't be undone, which left testers with no way to play a real game.
