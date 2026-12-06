@@ -9,12 +9,12 @@ import { useState } from 'react';
 import { CONTENT } from '../../data';
 import { BALANCE } from '../../data/balance';
 import { NODE_INFO } from '../../data/nodeTypes';
-import { canPushBack, researchComplete, researchCost, scoutInfo, traitOf, type OutpostAction, type SaveData, activeDeeds, deedStatus, requirementMet, testUnlockIds } from '../../engine';
+import { canPushBack, researchComplete, researchCost, scoutInfo, traitOf, type OutpostAction, type SaveData, activeDeeds, deedStatus, requirementMet, testUnlockIds, activeLesson, giftDue, lentId, teachBlock, teachableCards } from '../../engine';
 import { AwakeningPanel } from '../components/AwakeningPanel';
 import { DailyCard } from '../components/DailyCard';
 
 /** Loops closed before each Descend-tab panel appears, so a new player meets one thing at a time. */
-const REVEAL = { awakening: 2, daily: 3 };
+const REVEAL = { awakening: 2, daily: 3, lesson: 2 };
 
 /** A first-timer has Echoes but has never set one to work: point them at the Echoes tab. */
 function echoesNeverWorked(save: SaveData): boolean {
@@ -26,6 +26,7 @@ import { CardLibrary } from '../components/CardLibrary';
 import { LoopHistory } from '../components/LoopHistory';
 import { HintSlot } from '../hints';
 import { EchoCard } from '../components/EchoCard';
+import { DeckSheet } from '../components/DeckSheet';
 import { hapticsSupported } from '../fx/haptics';
 import { useScreenAtmosphere } from '../art';
 import { NodeIcon } from '../components/NodeIcon';
@@ -64,6 +65,7 @@ export function OutpostScreen({ save, error, notice, outpost, onSettings, onEnte
           candidates={[
             ['outpost-welcome', tab === 'descend' && save.meta.loops === 0 && !save.run],
             ['echoes', tab === 'echoes' && save.echoes.length > 0],
+            ['lesson', tab === 'echoes' && save.echoes.length > 0 && save.meta.loops >= REVEAL.lesson],
             ['works', tab === 'works'],
             ['awakening', tab === 'descend' && !save.run && save.world.awakening.stage >= 1],
             ['sleeper-awake', tab === 'descend' && !save.run && save.world.awakening.stage >= 5],
@@ -249,6 +251,16 @@ function DescendTab({ save, outpost, onEnterRun, onAbandon }: Omit<Props, 'error
         </div>
       )}
 
+      {(() => {
+        const lesson = activeLesson(save, CONTENT);
+        return lesson ? (
+          <p className="record lesson-line">
+            ✎ {lesson.echo.name.split(' ')[0]} teaches <strong>{CONTENT.cards[lesson.cardId].name}</strong>: this loop starts with it.
+          </p>
+        ) : null;
+      })()}
+      {giftDue(save) && <p className="record lesson-line">✦ The last one left you something. It waits at the start of this loop.</p>}
+
       {/* Pinned to the bottom of the scroll area, so the main action is always in reach. */}
       <div className="descend-dock">
         <button className="primary-btn wide descend" onClick={() => outpost({ type: 'startLoop' }) && onEnterRun()}>
@@ -266,6 +278,11 @@ function EchoesTab({ save, outpost, onInspect }: { save: SaveData; outpost: Prop
   const full = save.echoes.length >= BALANCE.echoes.slots;
   const researchDone = researchComplete(save, CONTENT);
   const emptySlots = BALANCE.echoes.slots - save.echoes.length;
+  const lesson = activeLesson(save, CONTENT);
+  // The Echo whose lesson picker is open.
+  const [teachingId, setTeachingId] = useState<string>();
+  const teacher = save.echoes.find((e) => e.id === teachingId);
+  const teacherCards = teacher ? teachableCards(teacher, save.outpost.classId, CONTENT) : [];
 
   return (
     <div className="panel">
@@ -298,8 +315,36 @@ function EchoesTab({ save, outpost, onInspect }: { save: SaveData; outpost: Prop
           onGive={canPushBack(save.world.awakening) && (save.meta.loops >= REVEAL.awakening || save.world.awakening.stage > 0) ? () => outpost({ type: 'giveEcho', echoId: echo.id }) : undefined}
           onReplace={pending && full ? () => outpost({ type: 'keepPending', replaceId: echo.id }) : undefined}
           onInspect={onInspect}
+          teach={
+            save.meta.loops >= REVEAL.lesson && !(pending && full)
+              ? {
+                  cards: teachableCards(echo, save.outpost.classId, CONTENT),
+                  taught: lesson?.echo.id === echo.id ? lesson.cardId : undefined,
+                  block: teachBlock(echo),
+                  cost: BALANCE.lesson.stabilityCost,
+                  wardenName: CONTENT.classes[save.outpost.classId].name,
+                  onOpen: () => setTeachingId(echo.id),
+                  onClear: () => outpost({ type: 'teach', echoId: echo.id, cardId: null }),
+                }
+              : undefined
+          }
         />
       ))}
+
+      {teacher && (
+        <DeckSheet
+          deck={teacherCards.map((id) => lentId(id, CONTENT))}
+          title={`${teacher.name.split(' ')[0]} can teach one card`}
+          onClose={() => setTeachingId(undefined)}
+          pick={{
+            label: 'Teach',
+            onPick: (i) => {
+              outpost({ type: 'teach', echoId: teacher.id, cardId: teacherCards[i] });
+              setTeachingId(undefined);
+            },
+          }}
+        />
+      )}
 
       {Array.from({ length: emptySlots }, (_, i) => (
         <div key={i} className="echo-slot-empty">

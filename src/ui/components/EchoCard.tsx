@@ -20,9 +20,23 @@ interface Props {
   onReplace?: () => void;
   /** Give this Echo to the Sleeper (shown while the Awakening has progress). */
   onGive?: () => void;
+  /** An Echo's lesson: lend one card of its last deck to the next loop. */
+  teach?: {
+    /** Cards it could teach the chosen Warden. */
+    cards: string[];
+    /** The card it is set to teach, if any. */
+    taught?: string;
+    /** Why it can't teach right now. */
+    block?: string;
+    cost: number;
+    wardenName: string;
+    /** Open the picker (the Echoes tab owns it, so it draws above every card). */
+    onOpen: () => void;
+    onClear: () => void;
+  };
 }
 
-export function EchoCard({ echo, researchDone, onAssign, onRelease, onInspect, onReplace, onGive }: Props) {
+export function EchoCard({ echo, researchDone, onAssign, onRelease, onInspect, onReplace, onGive, teach }: Props) {
   const [confirmRelease, setConfirmRelease] = useState(false);
   const [confirmGive, setConfirmGive] = useState(false);
   const trait = traitOf(echo, CONTENT);
@@ -79,6 +93,33 @@ export function EchoCard({ echo, researchDone, onAssign, onRelease, onInspect, o
         })}
       </div>
 
+      {teach && (
+        <div className="echo-lesson">
+          {teach.taught ? (
+            <>
+              <span>
+                Teaching <strong>{CONTENT.cards[teach.taught]?.name}</strong> to your next loop, as a fading memory (−{teach.cost} stability when it starts).
+              </span>
+              <span className="row">
+                <button className="text-btn" onClick={teach.onOpen}>
+                  Change
+                </button>
+                <button className="text-btn" onClick={teach.onClear}>
+                  Clear
+                </button>
+              </span>
+            </>
+          ) : teach.block ? (
+            <span>{teach.block}</span>
+          ) : teach.cards.length === 0 ? (
+            <span>Nothing in its deck can be taught to a {teach.wardenName}.</span>
+          ) : (
+            <button className="ghost-btn wide" onClick={teach.onOpen}>
+              Teach a card (−{teach.cost} stability)
+            </button>
+          )}
+        </div>
+      )}
       <footer className="echo-foot">
         {onGive &&
           !onReplace &&

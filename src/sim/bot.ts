@@ -12,13 +12,19 @@
  */
 import type { CardDef, CombatAction, Content, RunAction, RunState } from '../engine';
 import { draftPick } from './draft';
-import { canSearchShrine, cardCost, livingEnemies, needsTarget, optionAvailable, previewIntent, reachableNodes } from '../engine';
+import { GIFT_EVENT, canSearchShrine, cardCost, livingEnemies, needsTarget, optionAvailable, previewIntent, reachableNodes } from '../engine';
 
 const RARITY_RANK: Record<string, number> = { curse: -1, starter: 0, common: 1, uncommon: 2, rare: 3 };
 
 /** How the bot picks reward cards: draft (default), the old rarest-first, or none at all. */
 export type PickMode = 'draft' | 'rarest' | 'none';
 let pickMode: PickMode = 'draft';
+/** Which parting gift the bot takes (SIM_GIFT=1..3): max HP, a relic, or a removal. */
+let giftChoice = 0;
+export function setBotGift(index: number): void {
+  giftChoice = index;
+}
+
 export function setBotPicks(mode: PickMode): void {
   pickMode = mode;
 }
@@ -73,6 +79,7 @@ export function nextBotAction(r: RunState, content: Content): RunAction {
       if (node.toRemove) return { type: 'removeCard', deckIndex: worstCard(r, content) };
       if (node.resolved) return { type: 'leave' };
       const options = content.events[node.eventId].options;
+      if (node.eventId === GIFT_EVENT) return { type: 'chooseOption', index: giftChoice };
       return { type: 'chooseOption', index: Math.max(0, options.findIndex((o) => optionAvailable(r, o))) };
     }
     case 'combat':
@@ -107,6 +114,8 @@ function chooseNode(r: RunState): string {
 
 function combatAction(r: RunState, content: Content): CombatAction {
   const c = r.combat!;
+  // A runaway Paradox loop (Chorus of Moments with two Loop the Moments never runs dry): stop feeding it.
+  if ((c.player.statuses.paradox ?? 0) >= 12) return { type: 'endTurn' };
   const enemies = livingEnemies(c);
   const intents = enemies.reduce((sum, e) => {
     const p = previewIntent(c, e, content);

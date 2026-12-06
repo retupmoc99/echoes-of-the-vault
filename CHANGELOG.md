@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.24.0 — A kinder start (2026-12-05)
+
+### Added
+- **A parting gift:** after a loop that ended in death, the next loop opens with a choice left by the one who fell: +4 max HP, a relic at the price of 4 max HP, or removing a card of your choice. Not after an escape or an abandoned loop, and never in the Daily Descent.
+- **An Echo's lesson:** an Echo at the Outpost can teach one card from the deck it died with to your next loop, for 15 Stability.
+  - The card arrives as a fading memory (marked ✎): it has Fade, so it can be played once each fight, and it never Echoes.
+  - Commons and uncommons only. Cards from another Warden work unless they need that Warden's Miles, Toll, Aspects or allies.
+
+### Tools
+- The sim can open every loop on the gift (`SIM_GIFT=1|2|3`) or start it with a lent card (`SIM_LESSON=<card id>`).
+
 ## 0.23.0 — Undo and Speed (2026-12-05)
 
 ### Added

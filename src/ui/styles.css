@@ -1458,6 +1458,20 @@ button {
   color: var(--muted);
   font-size: 13px;
 }
+.echo-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.echo-lesson strong,
+.lesson-line strong {
+  color: var(--text);
+}
 .echo-slot-empty {
   padding: 18px;
   border-radius: 14px;

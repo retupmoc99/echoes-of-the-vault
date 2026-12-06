@@ -5,6 +5,30 @@
 import type { EventDef } from '../../engine/types';
 
 export const EVENTS: EventDef[] = [
+  // The parting gift: opens a loop that follows a death. Never rolled on the map.
+  {
+    id: 'parting-gift',
+    title: 'What the Last One Left',
+    text: 'You wake where the last of you fell. Something of theirs is still here, set down with care, as if they knew you would come.',
+    special: true,
+    options: [
+      {
+        label: 'Their strength',
+        hint: 'Gain 4 max HP.',
+        outcomes: [{ text: 'It settles into your chest like a second heartbeat. Theirs, for a while longer.', effects: [{ kind: 'maxHp', amount: 4 }, { kind: 'heal', amount: 4 }] }],
+      },
+      {
+        label: 'Their burden',
+        hint: 'Gain a relic. Lose 4 max HP.',
+        outcomes: [{ text: 'They carried it this far, and it cost them. You carry it further.', effects: [{ kind: 'gainRelic', clean: true }, { kind: 'maxHp', amount: -4 }] }],
+      },
+      {
+        label: 'Their regret',
+        hint: 'Remove a card of your choice.',
+        outcomes: [{ text: 'They knew what weighed them down. You leave it where they lie.', effects: [{ kind: 'removeChosenCard', count: 1 }] }],
+      },
+    ],
+  },
   {
     id: 'weeping-font',
     title: 'The Weeping Font',

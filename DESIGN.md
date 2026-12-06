@@ -356,6 +356,30 @@ Built in 0.21. Full designs: `docs/design/sin-eater.md`, `mirrorborn.md`, `shift
   - "Retain Ward" lasts the whole fight. It's only used where that's intended.
 - **Balance note (0.21.0):** the old bot won *more* with no card rewards (the Relic-Breaker 56% against 36% with them), because it took the rarest card, not the best.
 
+### A kinder start (0.24.0)
+Two things at the start of a loop. Neither needed a save migration.
+
+**The parting gift.** A loop that follows a death opens on a short event before the map, *What the Last One Left*. Take one:
+- **Their strength:** +4 max HP.
+- **Their burden:** a relic (never a tainted one), and −4 max HP.
+- **Their regret:** remove a card of your choice.
+
+Rules and build:
+- It's due when the newest History row that isn't a Daily is a death that wasn't abandoned (`giftDue`). So not after an escape, not after quitting a loop, never in the Daily.
+- The event is data (`parting-gift`, marked `special` so the map never rolls it). The run starts in the event screen; it isn't a map node, so the map and the Scout preview are unchanged.
+- **Bot** (`SIM_GIFT=1|2|3`, 400 loops, against no gift): strength about +6 points of win rate, burden about +6, regret about 0 (the bot removes cards poorly). First drafts were too generous: +6 max HP was +9, a free relic +10, and a random uncommon card was −3 (it dilutes a starting deck).
+
+**An Echo's lesson.** Each Echo card has **Teach**: pick one card from the deck it died with, and the next loop starts with it. The Echo loses 15 Stability when the loop starts (`BALANCE.lesson`). One lesson per loop.
+- **A lent card is a fading memory:** it has Fade (once per fight) and never Echoes. It's marked ✎. *This was not in the plan.* A plain copy was worth 9 to 14 points of win rate for a typical good common, and Flicker was worth 27, so every loop would have opened with the same card. As a fading memory Flicker is worth 3, and a typical good card about 8.
+- **What can be taught:** commons and uncommons; never rares, starters or curses. Across Wardens, any card that doesn't need a resource only its Warden carries: Miles, Toll, Aspects or allies (`teachable`). Drowse, Devour, mirrored intents and Overload are rules of the fight and work for anyone. So every Relic-Breaker, Hour-Thief, Somnant, Sin-Eater and Mirrorborn common or uncommon travels, 5 Echo-Caller cards do, and Shiftwright, Pilgrim and Tollkeeper cards teach only their own Warden.
+- **How it's built:** lent cards are generated when the content loads, one per teachable card, as `<id>~lent` with `baseId` and `lent` (`lentVariant`). Decks stay lists of ids, so Echo snapshots and History need no change. An Echo that was lent a card can pass it on, as the card it came from. 0.26's Etchings will reuse this.
+- `outpost.lesson = { echoId, cardId }` is optional. If its Echo is gone, too faint (15 Stability or less), or the card no longer fits the chosen Warden, the lesson is ignored (`activeLesson`).
+- Shown from the third loop. The Descend tab names the lesson and says when a gift is waiting.
+- **Bot** (`SIM_LESSON=<card>`): lent Twin Shards +8, Age the Flesh +11, Pilfer +9, Flicker +3, Sackcloth +2.
+- **Open:** a lesson is about as strong as the gift, and it comes from the idle layer, which was meant to give options and not power. The 15 Stability price is the brake. Watch whether it should cost more.
+
+**Found on the way: an endless loop in the Hour-Thief's cards.** Chorus of Moments with two Loop the Moments returns itself forever at no net cost, +2 Paradox a card. Alone it kills you at the end of the turn; with a relic that deals damage per Temporal card it would be endless damage. Not fixed here. The bot now ends its turn at 12 Paradox.
+
 ### Undo and Speed (0.23.0)
 - **Undo:** a button beside End Turn takes back the last card played. It shows only when there is something to take back.
   - **The rule** (`engine/combat/undo.ts`): a play can be undone if it revealed nothing new. That means the random generator didn't move, the draw pile is untouched, no ally turned over a card from its own deck, and the fight is still on. A play that fails the rule also clears every undo before it.
@@ -547,6 +571,8 @@ All sound is generated in code with Web Audio (`src/ui/audio/`): no audio files,
   - v3 → v4: a loop in progress keeps the full 23-card pool it had. The pool is hard-coded in the migration, because migrations describe history. Idle time starts counting from the last save.
 
 ## Next builds (proposed 2026-11-21)
+**What comes next is in [ROADMAP.md](ROADMAP.md)** (written 2026-12-05 from the genre review). The list below is the earlier plan, all built.
+
 1. **The Choices pass** (0.16, built): settles the open questions below: pick-your-card event removals, a Search rite on the last Shrines, Echoes recovering while resting, evening out the Relic-Breaker's kits, and a Rewrite card. See `docs/design/choices-pass.md`.
 2. **The Daily Descent** (0.17, built): one shared, date-seeded loop a day, with a rule-bending Omen and a shareable result. It leaves no Echo, doesn't move the Awakening, and there's no streak to break. See `docs/design/daily-descent.md`.
 3. **The Deeper Vault** (0.18–0.19, built): Escape or Descend after the boss, into a shorter, harsher second floor with 9 new enemies; Echoes born there are stronger. See `docs/design/deeper-vault.md`.

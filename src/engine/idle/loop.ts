@@ -12,6 +12,7 @@ import { chorusFrom, settleChorus } from './chorus';
 import { closeDaily } from './daily';
 import { tallyRun } from './deeds';
 import { createEcho } from './echoes';
+import { activeLesson, giftDue, lentId } from './lesson';
 
 /** Roll a Vault Shift; Shifts gated by the Awakening only appear once it's deep enough. */
 function rollShift(seed: string, content: Content, awakeningStage: number, exclude?: string): string {
@@ -44,6 +45,7 @@ export function runOptionsFor(outpost: OutpostState, victories = 0): RunOptions 
 /** The run the next loop will be, exactly. Scouts use it to preview the map. */
 export function nextRunPreview(save: SaveData, content: Content): RunState | null {
   if (!save.nextLoop) return null;
+  const lesson = activeLesson(save, content);
   return createRun(
     {
       seed: save.nextLoop.seed,
@@ -57,6 +59,8 @@ export function nextRunPreview(save: SaveData, content: Content): RunState | nul
       extraRelics: save.outpost.unlocks.includes(SLEEPERS_EYE) ? [SLEEPERS_EYE] : [],
       chorus: chorusFrom(save.echoes, content),
       extraRelicPool: deepRelicsFor(save, content),
+      extraCards: lesson ? [lentId(lesson.cardId, content)] : [],
+      gift: giftDue(save),
     },
     content,
   );
@@ -75,7 +79,11 @@ export function startLoop(save: SaveData, content: Content): SaveData {
   if (save.run) throw new Error('A loop is already running.');
   const prepared = prepareNextLoop(save, content);
   const run = nextRunPreview(prepared, content)!;
-  return { ...prepared, run, nextLoop: null, outpost: { ...prepared.outpost, scouting: 0 } };
+  // The Echo that taught pays for it now; the lesson is spent either way.
+  const lesson = activeLesson(prepared, content);
+  const echoes = lesson ? prepared.echoes.map((e) => (e.id === lesson.echo.id ? { ...e, stability: e.stability - BALANCE.lesson.stabilityCost } : e)) : prepared.echoes;
+  const { lesson: _spent, ...outpost } = prepared.outpost;
+  return { ...prepared, run, nextLoop: null, echoes, outpost: { ...outpost, scouting: 0 } };
 }
 
 /** Ring the Shift Bell: reroll the next loop's Shift once. */

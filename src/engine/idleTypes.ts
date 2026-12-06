@@ -132,6 +132,8 @@ export interface OutpostState {
   classId: string;
   /** Starter kit for the next loop (belongs to `classId`). */
   kitId: string;
+  /** An Echo's lesson for the next loop: one card from that Echo's last deck. */
+  lesson?: { echoId: string; cardId: string };
 }
 
 /** Hooks for the world changing over real days. Not used yet. */

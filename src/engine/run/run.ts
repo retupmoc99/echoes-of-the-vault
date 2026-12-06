@@ -9,6 +9,7 @@
  * node id, so a fight is reproducible no matter what happened before it.
  */
 import { BALANCE } from '../../data/balance';
+import { GIFT_EVENT } from '../idle/lesson';
 import { createCombat, step } from '../combat/combat';
 import { createRng, rngPick, rngWeighted } from '../rng';
 import type {
@@ -52,7 +53,7 @@ export function createRun(setup: RunSetup, content: Content): RunState {
     rng,
     hp: maxHp,
     maxHp,
-    deck: [...kit.deck],
+    deck: [...kit.deck, ...(setup.extraCards ?? [])],
     relics: [...cls.starterRelics, ...(setup.extraRelics ?? [])],
     map: generateMap(rng, mapConfigFor(shift, omen)),
     position: null,
@@ -92,6 +93,11 @@ export function createRun(setup: RunSetup, content: Content): RunState {
   if (setup.extraRelicPool?.length) run.extraRelicPool = [...setup.extraRelicPool];
   if (omen) applyOmenStart(run, omen, content);
   addCorruption(run, shift.mods.startCorruption ?? 0, content, []);
+  // The parting gift: a short event before the first step. It isn't a map node.
+  if (setup.gift && content.events[GIFT_EVENT]) {
+    run.phase = 'node';
+    run.node = { kind: 'event', nodeId: GIFT_EVENT, eventId: GIFT_EVENT, resolved: null };
+  }
   return run;
 }
 

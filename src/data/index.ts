@@ -2,7 +2,8 @@
  * The content registry. To add content, add an entry to one of the lists
  * below (or a new file whose list is spread in here). No engine changes needed.
  */
-import type { Content } from '../engine/types';
+import type { CardDef, Content } from '../engine/types';
+import { lendable, lentVariant } from '../engine/idle/lesson';
 import { AWAKENING_CONTENT, AWAKENING_LORE } from './awakening';
 import { RELIC_BREAKER_CARDS } from './cards/relicBreaker';
 import { HOUR_THIEF_CARDS } from './cards/hourThief';
@@ -38,9 +39,14 @@ function byId<T extends { id: string }>(items: T[]): Record<string, T> {
   return out;
 }
 
+/** Every card an Echo can teach also exists as its lent form (`<id>~lent`): see engine/idle/lesson.ts. */
+function withLent(cards: CardDef[]): CardDef[] {
+  return [...cards, ...cards.filter(lendable).map(lentVariant)];
+}
+
 export const CONTENT: Content = {
   classes: byId([RELIC_BREAKER, HOUR_THIEF, ECHO_CALLER, SOMNANT, SIN_EATER, MIRRORBORN, SHIFTWRIGHT, PILGRIM, TOLLKEEPER]),
-  cards: byId([...RELIC_BREAKER_CARDS, ...HOUR_THIEF_CARDS, ...ECHO_CALLER_CARDS, ...SOMNANT_CARDS, ...SIN_EATER_CARDS, ...MIRRORBORN_CARDS, ...SHIFTWRIGHT_CARDS, ...PILGRIM_CARDS, ...TOLLKEEPER_CARDS, ...DEEP_CARDS]),
+  cards: byId(withLent([...RELIC_BREAKER_CARDS, ...HOUR_THIEF_CARDS, ...ECHO_CALLER_CARDS, ...SOMNANT_CARDS, ...SIN_EATER_CARDS, ...MIRRORBORN_CARDS, ...SHIFTWRIGHT_CARDS, ...PILGRIM_CARDS, ...TOLLKEEPER_CARDS, ...DEEP_CARDS])),
   relics: byId([...RELICS, ...DEEP_RELICS, ...SOMNANT_RELICS, ...SIN_EATER_RELICS, ...MIRRORBORN_RELICS, ...SHIFTWRIGHT_RELICS, ...PILGRIM_RELICS, ...TOLLKEEPER_RELICS]),
   enemies: byId([...ENEMIES, ...WAKING_ENEMIES, ...DEEP_ENEMIES]),
   encounters: byId([...ENCOUNTERS, ...WAKING_ENCOUNTERS, ...DEEP_ENCOUNTERS]),

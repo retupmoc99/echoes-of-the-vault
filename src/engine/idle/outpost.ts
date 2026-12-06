@@ -11,6 +11,7 @@ import { AWAKE, addAwakening, giveValue, lullCost } from './awakening';
 import { advanceIdle, researchComplete } from './idle';
 import { startDaily } from './daily';
 import { requirementMet } from './deeds';
+import { teachBlock, teachable } from './lesson';
 import { closeLoop, nextRunPreview, prepareNextLoop, ringShiftBell, startLoop } from './loop';
 
 export type OutpostAction =
@@ -19,6 +20,8 @@ export type OutpostAction =
   | { type: 'keepPending'; replaceId?: string }
   | { type: 'releasePending' }
   | { type: 'releaseEcho'; echoId: string }
+  /** An Echo's lesson: lend one card of its last deck to the next loop (null clears it). */
+  | { type: 'teach'; echoId: string; cardId: string | null }
   | { type: 'selectClass'; classId: string }
   | { type: 'selectKit'; kitId: string }
   | { type: 'ringBell' }
@@ -104,6 +107,17 @@ function apply(s: SaveData, action: OutpostAction, now: number, content: Content
     case 'releaseEcho':
       if (!s.echoes.some((e) => e.id === action.echoId)) return 'That Echo is gone.';
       return { ...s, echoes: s.echoes.filter((e) => e.id !== action.echoId) };
+    case 'teach': {
+      const { lesson: _old, ...rest } = s.outpost;
+      if (action.cardId === null) return { ...s, outpost: rest };
+      const echo = s.echoes.find((e) => e.id === action.echoId);
+      if (!echo) return 'That Echo is gone.';
+      const block = teachBlock(echo);
+      if (block) return block;
+      if (!echo.deckSnapshot.some((id) => (content.cards[id]?.baseId ?? id) === action.cardId)) return 'It never carried that card.';
+      if (!teachable(content.cards[action.cardId], s.outpost.classId, content)) return 'That lesson cannot be passed on.';
+      return { ...s, outpost: { ...rest, lesson: { echoId: echo.id, cardId: action.cardId } } };
+    }
     case 'selectClass': {
       const cls = content.classes[action.classId];
       if (!cls) return 'No such Warden.';

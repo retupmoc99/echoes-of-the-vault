@@ -175,6 +175,10 @@ export interface CardDef {
   flavor: string;
   /** Optional art, relative to public/assets/. Code-drawn fallback otherwise. */
   image?: string;
+  /** A generated variant of another card (a lent card): the card it was made from. */
+  baseId?: string;
+  /** Lent by an Echo for one loop: a fading memory (see idle/lesson.ts). */
+  lent?: boolean;
 }
 
 export interface RelicDef {
@@ -329,7 +333,8 @@ export type RunEffect =
   | { kind: 'removeRandomCard'; count: number }
   /** The player picks which cards go (after the event's text shows). */
   | { kind: 'removeChosenCard'; count: number }
-  | { kind: 'gainRelic' }
+  /** `clean`: never a tainted relic (the parting gift). */
+  | { kind: 'gainRelic'; clean?: boolean }
   | { kind: 'loseRandomRelic' };
 
 export interface EventOutcome {
@@ -356,6 +361,8 @@ export interface EventDef {
   minRow?: number;
   /** Only appears once the Awakening has reached this stage. */
   minAwakening?: number;
+  /** Never rolled on the map: shown only where the rules say (the parting gift). */
+  special?: boolean;
   image?: string;
 }
 
@@ -916,6 +923,10 @@ export interface RunSetup {
   omenId?: string;
   /** Relics added to the class's reward pool (the Well's relics). */
   extraRelicPool?: string[];
+  /** Cards added to the starting deck (an Echo's lesson). */
+  extraCards?: string[];
+  /** Open on the parting gift, before the map (the last loop ended in death). */
+  gift?: boolean;
 }
 
 export type RunAction =

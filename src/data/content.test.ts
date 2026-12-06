@@ -62,7 +62,8 @@ describe('content integrity', () => {
       expect(cls.relicPool.length, cls.id).toBeGreaterThanOrEqual(9);
     }
     const events = Object.values(CONTENT.events);
-    expect(events.filter((e) => !e.minAwakening)).toHaveLength(8);
+    expect(events.filter((e) => !e.minAwakening && !e.special)).toHaveLength(8);
+    expect(events.filter((e) => e.special).map((e) => e.id)).toEqual(['parting-gift']);
     expect(events.filter((e) => e.minAwakening)).toHaveLength(3);
     const shifts = Object.values(CONTENT.vaultShifts).filter((s) => s.weight > 0);
     expect(shifts.filter((s) => !s.minAwakening)).toHaveLength(5);

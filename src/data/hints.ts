@@ -48,6 +48,14 @@ export const HINTS = {
     title: 'Choices',
     text: 'Every option costs something. Options you cannot afford are shown, but greyed out.',
   },
+  gift: {
+    title: 'A parting gift',
+    text: 'Your last loop ended in death, so the one who fell left you something. Take one. This only happens after a death.',
+  },
+  lesson: {
+    title: 'An Echo can teach',
+    text: 'An Echo can lend one card from the deck it died with to your next loop. It arrives as a fading memory: it has Fade, so you can play it once each fight. Teaching costs the Echo Stability.',
+  },
   shrine: {
     title: 'Shrines',
     text: 'Rest to heal, or cut a weak card from your deck. HP does not return between fights otherwise.',

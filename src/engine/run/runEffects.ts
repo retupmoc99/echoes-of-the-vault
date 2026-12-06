@@ -54,7 +54,7 @@ function applyRunEffect(r: RunState, e: RunEffect, content: Content, notices: st
       return;
     }
     case 'gainRelic': {
-      const [id] = rollRelics(r, content, 1, { allowTainted: true });
+      const [id] = rollRelics(r, content, 1, { allowTainted: !e.clean });
       if (!id) return;
       r.relics.push(id);
       notices.push(`You carry ${content.relics[id].name} now.`);

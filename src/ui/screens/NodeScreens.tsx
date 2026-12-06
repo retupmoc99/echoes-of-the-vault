@@ -19,6 +19,7 @@ import {
   type NodeType,
   type RunAction,
   type RunState,
+  GIFT_EVENT,
 } from '../../engine';
 import { ArtImg, artUrl, useScreenAtmosphere } from '../art';
 import { HintSlot, type HintCandidate } from '../hints';
@@ -210,7 +211,7 @@ export function EventScreen({ run, error, dispatch, onMenu }: ScreenProps) {
       run={run}
       type="event"
       title={event.title}
-      hints={[['event', true]]}
+      hints={run.node.eventId === GIFT_EVENT ? [['gift', true]] : [['event', true]]}
       onMenu={onMenu}
       error={error}
       compact

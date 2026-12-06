@@ -182,6 +182,9 @@ export const BALANCE = {
     nameless: { hp: 8, deck: ['grave-strike', 'grave-strike', 'grave-strike', 'shroud', 'shroud', 'shroud'] },
   },
 
+  /** An Echo's lesson: Stability the teaching Echo loses when the loop starts. */
+  lesson: { stabilityCost: 15 },
+
   /** Archive → History keeps this many of the most recent loops. */
   history: { limit: 20 },
 

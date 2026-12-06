@@ -9,6 +9,8 @@
  *   SIM_DESCEND=1 npm run sim   (the Deeper Vault: the bot always Descends after the boss)
  *   SIM_RESEARCH=0              (no research cards, like a new player; default: all of them)
  *   SIM_CLASS=pilgrim           (only this Warden)
+ *   SIM_GIFT=1|2|3              (every loop opens on the parting gift; the bot takes option 1, 2 or 3)
+ *   SIM_LESSON=twin-shards      (every loop starts with this card in its lent form, as an Echo's lesson)
  *   SIM_PICK=rarest|none        (card drafting: the old rarest-first bot, or no reward cards)
  *
  * Runs under Vitest (it already compiles TypeScript), but it is not a test:
@@ -17,9 +19,9 @@
  */
 import { it } from 'vitest';
 import { CONTENT } from '../data';
-import { createRun, stepRun, type ChorusMember, type RunState } from '../engine';
+import { createRun, lentId, stepRun, type ChorusMember, type RunState } from '../engine';
 import { BALANCE } from '../data/balance';
-import { nextBotAction, setBotDescends, setBotPicks, type PickMode } from './bot';
+import { nextBotAction, setBotDescends, setBotGift, setBotPicks, type PickMode } from './bot';
 
 // (The app's tsconfig has no Node types, so reach process through globalThis.)
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -34,6 +36,7 @@ const ALL_OMENS = Boolean(env.SIM_OMENS);
 const DESCEND = Boolean(env.SIM_DESCEND);
 setBotDescends(DESCEND);
 setBotPicks((env.SIM_PICK as PickMode | undefined) ?? 'draft');
+if (env.SIM_GIFT) setBotGift(Number(env.SIM_GIFT) - 1);
 
 const SIM_CHORUS: ChorusMember[] = Object.values(CONTENT.classes).map((c, i) => ({
   echoId: `sim-echo-${i}`,
@@ -76,7 +79,7 @@ function playLoop(classId: string, kitId: string, seed: string, omenId?: string)
   const cls = CONTENT.classes[classId];
   // The Echo-Caller needs Echoes to Call: three mid-depth ones, carrying each Warden's starting deck.
   const chorus = classId === 'echo-caller' ? SIM_CHORUS : undefined;
-  let r: RunState = createRun({ seed, classId, kitId, unlockedCards: env.SIM_RESEARCH === '0' ? [] : cls.lockedCards, awakeningStage: STAGE, chorus, omenId, options: { stairs: DESCEND } }, CONTENT);
+  let r: RunState = createRun({ seed, classId, kitId, unlockedCards: env.SIM_RESEARCH === '0' ? [] : cls.lockedCards, awakeningStage: STAGE, chorus, omenId, options: { stairs: DESCEND }, gift: Boolean(env.SIM_GIFT), extraCards: env.SIM_LESSON ? [lentId(env.SIM_LESSON, CONTENT)] : [] }, CONTENT);
   let bossHp: number | undefined;
   let bossTurns: number | undefined;
   let bossLeft: number | undefined;
